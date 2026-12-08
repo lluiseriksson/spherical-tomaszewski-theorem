@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Complete self-contained proof, zero-import Lean 4.36.0 formalization (42 constructive theorems, `0 sorry`, `0 Classical.choice`), AST-audited zero-float exact-$\mathbb{Q}$ continuous integral certificates (`C01–C16`), and adversarial test suite proving the **Spherical Tomaszewski Theorem** for i.i.d. uniform unit vectors $u_1, \dots, u_n \sim \mathrm{Unif}(S^{d-1})$ in dimensions $d \in \{2, 3, 4, 5\}$:
+Complete self-contained proof, zero-import Lean 4.36.0 formalization (43 constructive theorems, `0 sorry`, `0 Classical.choice`), AST-audited zero-float exact-$\mathbb{Q}$ continuous integral certificates (`C01–C16`), and adversarial test suite proving the **Spherical Tomaszewski Theorem** for i.i.d. uniform unit vectors $u_1, \dots, u_n \sim \mathrm{Unif}(S^{d-1})$ in dimensions $d \in \{2, 3, 4, 5\}$:
 
 $$\mathbb{P}_d(a) \;:=\; \mathbb{P}\!\left(\left\|\sum_{i=1}^n a_i u_i\right\|_2 \le 1\right) \;\ge\; \frac{1}{2} \qquad (\forall\, n \ge 1,\; \forall\, a \in S^{n-1},\; d \in \{2, 3, 4, 5\}),$$
 
@@ -27,7 +27,7 @@ with equality if and only if $|\mathrm{supp}(a)| = 2$.
 # 1. Exact-Q zero-float certificates C01-C16 + AST self-audit
 python3 scripts/verify_zero_float.py
 
-# 2. Zero-import Lean 4.36.0 kernel (42 theorems, 0 sorry, 0 Classical.choice)
+# 2. Zero-import Lean 4.36.0 kernel (43 theorems, 0 sorry, 0 Classical.choice)
 lake build && lake env lean -DwarningAsError=true lean/AuditAxioms.lean
 
 # 3. Adversarial test suite

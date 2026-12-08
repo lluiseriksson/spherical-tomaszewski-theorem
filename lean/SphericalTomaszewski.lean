@@ -3,7 +3,7 @@ SphericalTomaszewski.lean
 Zero-import (Init-only) constructive Lean 4.36.0 formal kernel for:
 "The Spherical Tomaszewski Theorem in Dimensions 2, 3, 4, and 5"
 
-Contains 42 machine-checked constructive theorems covering:
+Contains 43 machine-checked constructive theorems covering:
   * Section 1: Cleared-denominator rational arithmetic & integer square helpers
   * Section 2: Universal n = 3 symmetry inequality (Theorem 1a)
   * Section 3: Exact O(eps^2) curvature peak at d = 3 & monotonicity disproof (Theorem 1b)

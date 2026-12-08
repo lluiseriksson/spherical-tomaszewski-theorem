@@ -47,7 +47,7 @@ Let $u_1,\dots,u_n$ be independent random vectors uniformly distributed on the E
 \]
 with equality if and only if $|\supp(a)|=2$. This resolves the spherical Tomaszewski problem across all three associative normed division algebras---the complex Steinhaus circle $S^1$ ($d=2$), the three-dimensional sphere $S^2$ ($d=3$), and the quaternionic sphere $S^3$ ($d=4$)---together with $S^4$ ($d=5$).
 
-Our proof is completely self-contained and introduces a clean two-regime architecture whose crossover thresholds overlap strictly in all four dimensions. For large weights ($\max_i a_i \ge a_0(d)$), conditioning on the largest step reduces the global inequality to a single one-dimensional tangent bound $F_d(x)-\tfrac{1}{2}\ge \tilde{\lambda}_0\,h_{q_0}(x)$ with strict monotonicity in $q$, yielding elementary 1-to-4-line algebraic proofs at $a_0(2)=\tfrac{1}{2}$, $a_0(3)=\tfrac{1}{\sqrt{5}}$, $a_0(4)=\tfrac{2}{\sqrt{13}}$, and $a_0(5)=\tfrac{3}{5}$. For small weights ($\max_i a_i \le \delta(d)$), we combine Kluyver's radial Fourier--Bessel representation, a Hadamard-product extreme-point sandwich on $[0,r_{\nu,1}/\delta]$, and explicit Sonine--P{\'o}lya oscillator-energy and Cauchy--Schwarz tail envelopes on $[r_{\nu,1}/\delta,\infty)$, verified with zero-float exact-$\Q$ interval arithmetic to certify $\P_d(a)\ge 0.5313, 0.5608, 0.5240, 0.5092 > \tfrac{1}{2}$ at $\delta(d)=\tfrac{1}{2},\tfrac{1}{2},\tfrac{4}{7},\tfrac{3}{5}$. Alongside the main theorem, we establish three structural phenomena valid in every dimension $d\ge 1$: (i) a 3-line antithetic proof for $n=3$ in all dimensions; (ii) an exact $O(\varepsilon^2)$ curvature formula around $n=2$ extremizers whose coefficient $\kappa(d)=\frac{\Gamma(d/2)}{d\sqrt{\pi}\Gamma((d-1)/2)}$ peaks uniquely at $d=3$ ($\tfrac{1}{6}>\tfrac{1}{2\pi}$), disproving dimensional monotonicity at $d=2\to 3$; and (iii) an exact $d=3$ Rayleigh--Uniform identity yielding closed forms for $n=3,4,5$ together with a universal all-$d$ Edgeworth skewness law matching $\P(\chi^2_d\le d)$ and a 120-degree Mercedes-frame counterexample ($\P=\tfrac{1}{4}$) showing that isotropic symmetry is essential. All algebraic cores are formally checked in zero-import Lean~4.36.0 (43 constructive theorems, zero \texttt{sorry}, zero \texttt{Classical.choice}), complemented by 16 AST-audited exact-$\Q$ SHA-256 certificates and 103 adversarial tests.
+Our proof is completely self-contained and introduces a clean two-regime architecture whose crossover thresholds overlap strictly in all four dimensions. For large weights ($\max_i |a_i| \ge a_0(d)$), conditioning on the largest step reduces the global inequality to a single one-dimensional tangent bound $F_d(x)-\tfrac{1}{2}\ge \tilde{\lambda}_0\,h_{q_0}(x)$ with strict monotonicity in $q$, yielding elementary 1-to-4-line algebraic proofs at $a_0(2)=\tfrac{1}{2}$, $a_0(3)=\tfrac{1}{\sqrt{5}}$, $a_0(4)=\tfrac{2}{\sqrt{13}}$, and $a_0(5)=\tfrac{3}{5}$. For small weights ($\max_i |a_i| \le \delta(d)$), we combine Kluyver's radial Fourier--Bessel representation, a Hadamard-product extreme-point sandwich on $[0,r_{\nu,1}/\delta]$, and explicit Sonine--P{\'o}lya oscillator-energy and Cauchy--Schwarz tail envelopes on $[r_{\nu,1}/\delta,\infty)$, verified with zero-float exact-$\Q$ interval arithmetic to certify $\P_d(a)\ge 0.5313, 0.5608, 0.5240, 0.5092 > \tfrac{1}{2}$ at $\delta(d)=\tfrac{1}{2},\tfrac{1}{2},\tfrac{4}{7},\tfrac{3}{5}$. Alongside the main theorem, we establish three structural phenomena valid in every dimension $d\ge 1$: (i) a 3-line antithetic proof for $n=3$ in all dimensions; (ii) an exact $O(\varepsilon^2)$ curvature formula around $n=2$ extremizers whose coefficient $\kappa(d)=\frac{\Gamma(d/2)}{d\sqrt{\pi}\Gamma((d-1)/2)}$ peaks uniquely at $d=3$ ($\tfrac{1}{6}>\tfrac{1}{2\pi}$), disproving dimensional monotonicity at $d=2\to 3$; and (iii) an exact $d=3$ Rayleigh--Uniform identity yielding closed forms for $n=3,4,5$ together with an exact all-$d$ skewness identity matching the $\chi^2_d$ median constant and a 120-degree Mercedes-frame counterexample ($\P=\tfrac{1}{4}$) showing that isotropic symmetry is essential. All algebraic cores are formally checked in zero-import Lean~4.36.0 (43 constructive theorems, zero \texttt{sorry}, zero \texttt{Classical.choice}), complemented by 16 AST-audited exact-$\Q$ SHA-256 certificates and 103 adversarial tests.
 \end{abstract}
 
 \section{Introduction and Statement of Main Results}
@@ -103,21 +103,25 @@ In particular, every $n=2$ point is a strict local minimizer of $\P_d$ in every 
 \kappa(3) &> \kappa(4) > \kappa(5)=\frac{3}{20} > \kappa(6)=\frac{4}{9\pi} > \cdots \searrow 0.
 \end{align*}
 Consequently, $d\mapsto\P_d(a)$ is \emph{not} monotone in $d$: for $a\propto(0.9365,0.3418,0.0785)$, $\P_2(a)=0.503060 < \P_3(a)=0.503209 > \P_4(a)=0.503019 > \P_5(a)=0.502813$.
-\item \textbf{Exact $d=3$ Rayleigh--Uniform Identity and All-$d$ Edgeworth Skewness.} For $d=3$ and any $a\in S^{n-1}$ with $n\ge 2$, letting $S=\sum_{i=1}^n a_i U_i$ with $U_1,\dots,U_n\stackrel{\mathrm{i.i.d.}}{\sim}\Unif[-1,1]$ and density $f_S$,
+\item \textbf{Exact $d=3$ Rayleigh--Uniform Identity and All-$d$ Positive Skewness.} For $d=3$ and every $a\in S^{n-1}$ with $|\supp(a)|\ge 2$, letting $S=\sum_{i=1}^n a_i U_i$ with $U_1,\dots,U_n\stackrel{\mathrm{i.i.d.}}{\sim}\Unif[-1,1]$ and continuous density $f_S$,
 \begin{equation}
 \label{eq:rayleigh_uniform}
 \P_3(a) \;=\; \P(|S|\le 1) - 2 f_S(1).
 \end{equation}
-For equal weights $a_i=1/\sqrt{n}$, this evaluates in closed form to $\P_3=\tfrac{1}{2}$ ($n=2$), $1-\tfrac{\sqrt{3}}{4}\approx 0.566987$ ($n=3$), $\tfrac{7}{12}\approx 0.583333$ ($n=4$), and $-\tfrac{53}{24}+\tfrac{5}{4}\sqrt{5}\approx 0.586752$ ($n=5$). In every dimension $d\ge 1$, the exact third central moment $\E[(\|Z_a\|_2^2-1)^3]=\frac{48}{d^2}\,e_3(a^2) > 0$ (for $|\supp(a)|\ge 3$) yields the high-dimensional Edgeworth expansion
+For equal weights $a_i=1/\sqrt{n}$, this evaluates in closed form to $\P_3=\tfrac{1}{2}$ ($n=2$), $1-\tfrac{\sqrt{3}}{4}\approx 0.566987$ ($n=3$), $\tfrac{7}{12}\approx 0.583333$ ($n=4$), and $-\tfrac{53}{24}+\tfrac{5}{4}\sqrt{5}\approx 0.586752$ ($n=5$). Moreover, in every dimension $d\ge 1$ and for every $a\in S^{n-1}$ with $|\supp(a)|\ge 2$, $Y:=\|Z_a\|_2^2-1$ satisfies the exact moment and skewness identities
 \begin{equation}
-\label{eq:edgeworth}
-\P_d(a) \;=\; \frac{1}{2} + \frac{2\,e_3(a^2)}{\sqrt{\pi d}\,(2\,e_2(a^2))^{3/2}} + O(d^{-3/2}),
+\label{eq:skewness}
+\operatorname{Var}(Y) \;=\; \frac{4}{d}\,e_2(a^2),
+\qquad
+\E[Y^3] \;=\; \frac{48}{d^2}\,e_3(a^2),
+\qquad
+\gamma_1(Y) \;=\; \frac{12\sqrt{2}\,e_3(a^2)}{\sqrt{d}\,(2\,e_2(a^2))^{3/2}} \;\ge\; 0,
 \end{equation}
-which for equal weights converges as $n\to\infty$ to the classical chi-squared median law $\P(\chi^2_d\le d)=\tfrac{1}{2}+\tfrac{1}{3\sqrt{\pi d}}+O(d^{-3/2})$~\cite{choi1994median}.
+strictly positive iff $|\supp(a)|\ge 3$; for equal weights $a_i=1/\sqrt{n}$, $\gamma_1(Y)\to\sqrt{8/d}=\gamma_1(\chi^2_d)$ as $n\to\infty$, so the formal one-term Edgeworth shift $\frac{\gamma_1(Y)}{6\sqrt{2\pi}}=\frac{2\,e_3(a^2)}{\sqrt{\pi d}\,(2\,e_2(a^2))^{3/2}}$ converges to the classical chi-squared median coefficient $\frac{1}{3\sqrt{\pi d}}$ of Choi~\cite{choi1994median}.
 \end{enumerate}
 \end{theorem}
 
-To close all $n\ge 1$ unconditionally, we split the simplex $S^{n-1}$ according to the largest weight $a_{\max}:=\max_i a_i$.
+To close all $n\ge 1$ unconditionally, we split the simplex $S^{n-1}$ according to the largest weight $a_{\max}:=\max_i |a_i|$ (by antipodal symmetry $u_i\stackrel{d}{=}-u_i$, we may assume without loss of generality that $a_1\ge\dots\ge a_n\ge 0$).
 
 \begin{theorem}[Linear-Tangent Conditioning for Large Weights]
 \label{thm:large}
@@ -134,7 +138,7 @@ $5$ & $S^4$ ($\R^5$) & $3/4$ & $3/4$ & $3/5 = 0.600000$ \\
 \bottomrule
 \end{tabular}
 \end{center}
-Then for every $n\ge 2$ and every $a\in S^{n-1}$ satisfying $\max_i a_i \ge a_0(d)$, we have $\P_d(a)\ge \tfrac{1}{2}$, with strict inequality whenever $|\supp(a)|\ge 3$.
+Then for every $n\ge 2$ and every $a\in S^{n-1}$ satisfying $\max_i |a_i| \ge a_0(d)$, we have $\P_d(a)\ge \tfrac{1}{2}$, with strict inequality whenever $|\supp(a)|\ge 3$.
 \end{theorem}
 
 \begin{theorem}[Hadamard--Ball Fourier--Bessel and Sonine--P{\'o}lya Bound for Small Weights]
@@ -143,7 +147,7 @@ For each $d\in\{2,3,4,5\}$, define the small-weight cutoff
 \[
 \delta(2)=\frac{1}{2}, \qquad \delta(3)=\frac{1}{2}, \qquad \delta(4)=\frac{4}{7}\approx 0.571429, \qquad \delta(5)=\frac{3}{5}=0.600000.
 \]
-Then for every $n\ge 1$ and every $a\in S^{n-1}$ satisfying $\max_i a_i \le \delta(d)$, the probability $\P_d(a)$ satisfies the uniform, $n$-independent certified lower bounds:
+Then for every $n\ge 1$ and every $a\in S^{n-1}$ satisfying $\max_i |a_i| \le \delta(d)$, the probability $\P_d(a)$ satisfies the uniform, $n$-independent certified lower bounds:
 \begin{align*}
 \P_2(a)&\ge 0.531364 > \frac{1}{2}, &
 \P_3(a)&\ge 0.560830 > \frac{1}{2},\\
@@ -172,7 +176,7 @@ where $u_1,\dots,u_n\stackrel{\mathrm{i.i.d.}}{\sim}\Unif(S^{d-1})$. Equality ho
 
 \begin{table}[t]
 \centering
-\caption{Master regime crossover and AST-pure exact-$\Q$ continuous integral budget (\texttt{C07--C10}) closing $d\in\{2,3,4,5\}$. Every numerical entry is certified by exact rational interval arithmetic with zero floating-point operations.}
+\caption{Master regime crossover and AST-pure exact-$\Q$ continuous integral budget (\texttt{C07--C10}) closing $d\in\{2,3,4,5\}$. Column $a_0^\sharp(d)$ reports the numerical sharp linear-tangent benchmark (\texttt{make\_figures.py}); all proof columns $a_0(d)$ through Certified LB are certified by exact rational interval arithmetic (\texttt{C01}, \texttt{C04}, \texttt{C07--C11}) with zero floating-point operations.}
 \label{tab:master}
 \small
 \resizebox{\textwidth}{!}{%
@@ -191,7 +195,7 @@ $5$ & $0.600000$ & $3/5=0.600000$ & $3/5=0.600000$ & $7.483333$ & $\ge 0.584119$
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig1_crossover_curvature.png}
-\caption{(a) Regime crossover between the linear-tangent threshold $a_0^\sharp(d)$ (Theorem~\ref{thm:large}) and the Hadamard--Ball radial Fourier--Bessel reach $\delta_{\max}(d)$ (Theorem~\ref{thm:small}): complete overlap closes $d\in\{2,3,4,5\}$ unconditionally, with certified rational/algebraic intervals $[a_0(d),\delta(d)]$ shown as thick green bars; a narrow linear-tangent gap opens at $d=6$. (b) Exact $O(\varepsilon^2)$ curvature $\kappa(d)$ around $n=2$ extremizers (Theorem~\ref{thm:universal}(b)), peaking uniquely at $d=3$ ($\kappa(3)=1/6 > \kappa(2)=\kappa(4)=1/(2\pi)$).}
+\caption{(a) Regime crossover between the numerical sharp linear-tangent limit $a_0^\sharp(d)$ and the numerical Hadamard--Ball reach $\delta_{\max}(d)$ across $d=2,\dots,8$: complete overlap closes $d\in\{2,3,4,5\}$ unconditionally, with exact-$\Q$ certified intervals $[a_0(d),\delta(d)]$ (Theorems~\ref{thm:large}--\ref{thm:small}) shown as thick green bars; a narrow linear-tangent gap opens at $d=6$. (b) Exact $O(\varepsilon^2)$ curvature $\kappa(d)$ around $n=2$ extremizers (Theorem~\ref{thm:universal}(b)), peaking uniquely at $d=3$ ($\kappa(3)=1/6 > \kappa(2)=\kappa(4)=1/(2\pi)$).}
 \label{fig:crossover}
 \end{figure}
 
@@ -220,8 +224,8 @@ h(c) \;:=\; \frac{a_1 a_2 c}{a_3\sqrt{a_1^2+a_2^2+2 a_1 a_2 c}}.
 \label{eq:n3_antithetic}
 \begin{aligned}
 \P_d(a_1,a_2,a_3)
-&\;=\; \frac{1}{2}\,\E\!\left[F_d(-h(C))+F_d(-h(-C))\,\middle|\,C\ge 0\right]\\
-&\;\ge\; \frac{1}{2} + \frac{1}{2}\,\E\!\left[F_d(|h(-C)|) - F_d(h(C))\,\middle|\, C>0\right]\P(C>0).
+&\;=\; \E\!\left[\frac{F_d(-h(C))+F_d(-h(-C))}{2}\right]\\
+&\;\ge\; \frac{1}{2} + \E\!\left[\bigl(F_d(|h(-C)|) - F_d(h(C))\bigr)\mathbf{1}_{C>0}\right].
 \end{aligned}
 \end{equation}
 For every $c\in(0,1]$, since $a_1 a_2 c > 0$, we have $0\le a_1^2+a_2^2-2a_1 a_2 c < a_1^2+a_2^2+2a_1 a_2 c$, hence
@@ -255,7 +259,7 @@ Their difference simplifies identically for every $v\in[0,1]$:
 \[
 t_+(v) - t_-(v) \;=\; \frac{2\varepsilon^2 v^2}{c s(1-\varepsilon^2)}.
 \]
-Applying Fubini's theorem to $F_d(|h(-t)|)-F_d(h(t)) = \int_0^1 \mathbf{1}_{t_-(v)\le t \le t_+(v)}\, f_d(v)\,dv$ gives the exact identity valid for all $d\ge 2$ and $\varepsilon\in(0,1)$:
+Applying Fubini's theorem to $F_d(|h(-t)|)-F_d(h(t)) = \int_0^1 \mathbf{1}_{t_-(v)\le t \le t_+(v)}\, f_d(v)\,dv$ for every $0<\varepsilon\le\frac{c s}{1+c s}$ (which guarantees $t_+(v)\le t_+(1)=\frac{\varepsilon}{c s(1-\varepsilon)}\le 1$ for all $v\in[0,1]$, keeping $[t_-(v),t_+(v)]\subseteq[0,1]$; for larger $\varepsilon\in(0,1)$ the limits become $\min(1,t_\pm(v))$) gives the exact identity
 \begin{equation}
 \label{eq:fubini_exact}
 \P_d(a) - \frac{1}{2}
@@ -297,27 +301,27 @@ f_{T_n}(x) &\;=\; \frac{1}{2^n (n-1)!}\sum_{k=0}^n (-1)^k\binom{n}{k}\bigl(x + n
 Evaluating at $x=\sqrt{n}$ yields:
 \begin{itemize}[leftmargin=2em,itemsep=2pt]
 \item $n=2$: $\P_3=\tfrac{1}{2}$.
-\item $n=3$: $x=\sqrt{3}\in(1,3)$, so $k\in\{0,1,2\}$ contribute, yielding $2F_{T_3}(\sqrt{3})-1-2\sqrt{3}f_{T_3}(\sqrt{3}) = 1 - \frac{\sqrt{3}}{4}\approx 0.56698729$ (\texttt{C03}, Lean \texttt{thm\_14}).
+\item $n=3$: $x=\sqrt{3}\in(1,3)$, so $k\in\{0,1,2\}$ contribute, yielding $2F_{T_3}(\sqrt{3})-1-2\sqrt{3}f_{T_3}(\sqrt{3}) = 1 - \frac{\sqrt{3}}{4}\approx 0.56698730$ (\texttt{C03}, Lean \texttt{thm\_14}).
 \item $n=4$: $x=2$, $k\in\{0,1,2\}$ contribute, giving $F_{T_4}(2)=\frac{6^4-4\cdot 4^4+6\cdot 2^4}{16\cdot 24}=\frac{23}{24}$, $f_{T_4}(2)=\frac{6^3-4\cdot 4^3+6\cdot 2^3}{16\cdot 6}=\frac{1}{12}$, hence $\P_3 = \bigl(2\cdot\tfrac{23}{24}-1\bigr) - 4\cdot\tfrac{1}{12} = \tfrac{7}{12}$ (\texttt{C03}, Lean \texttt{thm\_11}--\texttt{thm\_13}).
-\item $n=5$: $x=\sqrt{5}\in(2,3)$, $k\in\{0,1,2,3\}$ contribute, giving the exact $\Q(\sqrt{5})$ closed form $\P_3 = -\frac{53}{24}+\frac{5}{4}\sqrt{5}\approx 0.58675163$ (\texttt{C03}, Lean \texttt{thm\_15}--\texttt{thm\_15b}).
+\item $n=5$: $x=\sqrt{5}\in(2,3)$, $k\in\{0,1,2,3\}$ contribute, giving the exact $\Q(\sqrt{5})$ closed form $\P_3 = -\frac{53}{24}+\frac{5}{4}\sqrt{5}\approx 0.58675164$ (\texttt{C03}, Lean \texttt{thm\_15}--\texttt{thm\_15b}).
 \end{itemize}
 
-For general $d\ge 1$, expand $Y:=\|Z_a\|_2^2 - 1 = 2\sum_{i<j} a_i a_j \langle u_i, u_j\rangle$. By rotational isotropy, $\E[\langle u_i,u_j\rangle]=0$, $\E[\langle u_i,u_j\rangle^2]=\frac{1}{d}$, and for any triple $i<j<k$,
+For general $d\ge 1$ and $|\supp(a)|\ge 2$, expand $Y:=\|Z_a\|_2^2 - 1 = 2\sum_{i<j} a_i a_j \langle u_i, u_j\rangle$. By rotational isotropy, $\E[\langle u_i,u_j\rangle]=0$, $\E[\langle u_i,u_j\rangle^2]=\frac{1}{d}$, and for any triple $i<j<k$,
 \[
 \E\!\left[\langle u_i,u_j\rangle\langle u_j,u_k\rangle\langle u_k,u_i\rangle\right]
 \;=\; \frac{1}{d}\,\E\!\left[\langle u_i, u_k\rangle^2\right] \;=\; \frac{1}{d^2},
 \]
 while all non-triangle triples vanish by odd symmetry $u_\ell\mapsto -u_\ell$. Hence
 \[
-\operatorname{Var}(Y) \;=\; \frac{4}{d}\,e_2(a^2),
+\operatorname{Var}(Y) \;=\; \frac{4}{d}\,e_2(a^2) > 0,
 \qquad
 \E[Y^3] \;=\; 8\cdot 6\sum_{i<j<k} a_i^2 a_j^2 a_k^2\,\frac{1}{d^2} \;=\; \frac{48}{d^2}\,e_3(a^2),
 \]
 where $e_k(a^2)$ is the $k$-th elementary symmetric polynomial in $(a_1^2,\dots,a_n^2)$. The standardized skewness is
 \[
-\gamma_1(Y) \;=\; \frac{\E[Y^3]}{\operatorname{Var}(Y)^{3/2}} \;=\; \frac{48\,e_3(a^2)/d^2}{8\,e_2(a^2)^{3/2}/d^{3/2}} \;=\; \frac{6\,e_3(a^2)}{\sqrt{d}\,e_2(a^2)^{3/2}} \;=\; \frac{12\sqrt{2}\,e_3(a^2)}{\sqrt{d}\,(2 e_2(a^2))^{3/2}}.
+\gamma_1(Y) \;=\; \frac{\E[Y^3]}{\operatorname{Var}(Y)^{3/2}} \;=\; \frac{48\,e_3(a^2)/d^2}{8\,e_2(a^2)^{3/2}/d^{3/2}} \;=\; \frac{6\,e_3(a^2)}{\sqrt{d}\,e_2(a^2)^{3/2}} \;=\; \frac{12\sqrt{2}\,e_3(a^2)}{\sqrt{d}\,(2 e_2(a^2))^{3/2}},
 \]
-By the one-term Edgeworth expansion $\P(Y\le 0)=\tfrac{1}{2}+\frac{\gamma_1(Y)}{6\sqrt{2\pi}}+O(d^{-3/2})$ for fixed $a$ as $d\to\infty$, we obtain~\eqref{eq:edgeworth}. For equal weights $a_i^2=1/n$, $e_2(a^2)=\frac{n-1}{2n}\to\frac{1}{2}$ and $e_3(a^2)=\frac{(n-1)(n-2)}{6n^2}\to\frac{1}{6}$, so the leading correction converges to $\frac{2\cdot(1/6)}{\sqrt{\pi d}\cdot 1^{3/2}} = \frac{1}{3\sqrt{\pi d}}$, matching $\P(\chi^2_d\le d)$ identically (\texttt{C13}, Lean \texttt{thm\_16}).
+proving~\eqref{eq:skewness}. For equal weights $a_i^2=1/n$, $e_2(a^2)=\frac{n-1}{2n}\to\frac{1}{2}$ and $e_3(a^2)=\frac{(n-1)(n-2)}{6n^2}\to\frac{1}{6}$, so $\gamma_1(Y)\to\sqrt{8/d}=\gamma_1(\chi^2_d)$ and the formal one-term Edgeworth shift $\frac{\gamma_1(Y)}{6\sqrt{2\pi}}=\frac{2\,e_3(a^2)}{\sqrt{\pi d}\,(2 e_2(a^2))^{3/2}}$ converges to $\frac{1}{3\sqrt{\pi d}}$, matching $\P(\chi^2_d\le d)=\tfrac{1}{2}+\tfrac{1}{3\sqrt{\pi d}}+O(d^{-3/2})$~\cite{choi1994median} (\texttt{C13}, Lean \texttt{thm\_16}).
 \end{proof}
 
 \begin{proposition}[Failure of Deterministic-Vector Tomaszewski]
@@ -370,7 +374,7 @@ L_d\bigl((1+a_n)^2\bigr) \;\le\; 0.
 \end{align*}
 Since $L_d(y)$ is strictly decreasing in $y$, $L_d((1+a_n)^2)\le 0$ implies $L_d(y) < 0 = \Psi_d(y)$ strictly for all $y > (1+a_n)^2$.
 \item For $0\le y\le (1-a_n)^2$: $\frac{s-y}{2a_n\sqrt{y}}\ge 1$, so $\Psi_d(y)=1$. Since $L_d$ is decreasing, $\Psi_d(y)\ge L_d(y)$ on $[0,(1-a_n)^2]$ holds if and only if $L_d(0)\le 1$, i.e., $\frac{1}{2}+\lambda s\le 1 \iff \frac{\tilde{\lambda}\sqrt{s}}{2a_n}\le \frac{1}{2} \iff \tilde{\lambda}\le \frac{a_n}{\sqrt{s}}=q$.
-\item For $y\in[(1-a_n)^2, (1+a_n)^2]$: the map $y\mapsto x=\frac{s-y}{2a_n\sqrt{y}}$ is a bijection onto $[-1,1]$. Squaring $s-y = 2a_n x\sqrt{y}$ gives $(s-y)^2 = 4 a_n^2 x^2 y$, so by the exact polynomial identity $(s-y+2a_n^2 x^2)^2 = 4 a_n^2 x^2 (s + a_n^2 x^2)$ (Lean~4 \texttt{thm\_19}), taking the square root consistent with $\operatorname{sgn}(s-y)=\operatorname{sgn}(x)$ yields
+\item For $y\in[(1-a_n)^2, (1+a_n)^2]$: the map $y\mapsto x=\frac{s-y}{2a_n\sqrt{y}}$ is a bijection onto $[-1,1]$. Squaring $s-y = 2a_n x\sqrt{y}$ gives $(s-y)^2 = 4 a_n^2 x^2 y$, so by the exact polynomial identity $(s-y+2a_n^2 x^2)^2 = 4 a_n^2 x^2 (s + a_n^2 x^2)$ (Lean~4 \texttt{thm\_19}) and the sign identity $s-y+2a_n^2 x^2 = 2a_n x(\sqrt{y}+a_n x) = 2a_n x\cdot\frac{s+y}{2\sqrt{y}}$ (where $\frac{s+y}{2\sqrt{y}}>0$ for all $y>0$, so $\operatorname{sgn}(s-y+2a_n^2 x^2)=\operatorname{sgn}(x)$ everywhere on $[-1,1]$), taking the square root yields
 \begin{align*}
 s - y + 2 a_n^2 x^2 &= 2 a_n x\sqrt{s + a_n^2 x^2}\\
 \Longrightarrow\quad
@@ -467,7 +471,7 @@ Explicitly, $j_0(u)=J_0(u)$ ($d=2$), $j_{1/2}(u)=\frac{\sin u}{u}$ ($d=3$), $j_1
 
 \begin{lemma}[Kluyver Integral and Hadamard Extreme-Point Sandwich]
 \label{lem:hadamard}
-For every $d\ge 2$ and $a\in S^{n-1}$ with $n\ge 3$ (or any $a$ with $\max_i a_i\le\delta<1/\sqrt{2}$),
+For every $d\ge 2$ and $a\in S^{n-1}$ with $|\supp(a)|\ge 3$ (which holds automatically whenever $\max_i |a_i|\le\delta<1/\sqrt{2}$),
 \begin{equation}
 \label{eq:kluyver}
 \P_d(a) \;=\; \int_0^\infty K_d(t)\,\Phi_a(t)\,dt,
@@ -645,12 +649,12 @@ Result / Claim & Analytic Proof & Lean~4.36.0 (\texttt{0 Classical.choice}) & Ex
 \midrule
 Thm~\ref{thm:universal}(a): All-$d$ $n=3$ & Sec.~\ref{sec:universal} (3-line) & \texttt{thm\_01}--\texttt{thm\_04} & \texttt{C15} (\texttt{33f400b2}) & 36 \texttt{pytest} checks \\
 Thm~\ref{thm:universal}(b): $\kappa(d)$ peak at $d=3$ & Sec.~\ref{sec:universal} (Fubini) & \texttt{thm\_05}--\texttt{thm\_10} & \texttt{C02} (\texttt{878f374b}) & 8 \texttt{pytest} checks \\
-Thm~\ref{thm:universal}(c): $d=3$ closed forms & Sec.~\ref{sec:universal} (Abel) & \texttt{thm\_11}--\texttt{thm\_15b} & \texttt{C03} (\texttt{aebeabee}) & 2 \texttt{pytest} checks \\
-Thm~\ref{thm:universal}(c): Edgeworth / Mercedes & Sec.~\ref{sec:universal}, Prop.~\ref{prop:mercedes} & \texttt{thm\_16}, \texttt{thm\_17} & \texttt{C13}, \texttt{C14} (\texttt{e163}, \texttt{a268}) & 2 \texttt{pytest} checks \\
+Thm~\ref{thm:universal}(c): $d=3$ closed forms & Sec.~\ref{sec:universal} (Abel) & \texttt{thm\_11}--\texttt{thm\_15b} & \texttt{C03} (\texttt{aebeabee}) & 1 \texttt{pytest} check \\
+Thm~\ref{thm:universal}(c): Skewness / Mercedes & Sec.~\ref{sec:universal}, Prop.~\ref{prop:mercedes} & \texttt{thm\_16}, \texttt{thm\_17} & \texttt{C13}, \texttt{C14} (\texttt{e163}, \texttt{a268}) & 2 \texttt{pytest} checks \\
 Thm~\ref{thm:large}: Linear-tangent ($d=2..5$) & Sec.~\ref{sec:large} (1--4 lines) & \texttt{thm\_18}--\texttt{thm\_29} & \texttt{C04} (\texttt{3fc63849}) & 8 dense-grid checks \\
 Thm~\ref{thm:small}: Sonine--P{\'o}lya & Sec.~\ref{sec:small}, Lem.~\ref{lem:tail_env} & \texttt{thm\_34}--\texttt{thm\_39} & \texttt{C01, C05, C06, C12} & 5 dense checks \\
-Thm~\ref{thm:small}: Exact-$\Q$ integrals & Sec.~\ref{sec:small} & \texttt{thm\_40} & \texttt{C07--C10} (\texttt{ee83}--\texttt{7b71}) & Manifest + 40 MC/Kluyver \\
-Thm~\ref{thm:main}: Crossover & Sec.~\ref{sec:main_proof} & \texttt{thm\_30}--\texttt{thm\_33, thm\_40} & \texttt{C11, C16} (\texttt{27b6, bc50}) & AST audit + $d=2$ dip \\
+Thm~\ref{thm:small}: Exact-$\Q$ integrals & Sec.~\ref{sec:small} & \texttt{thm\_40} & \texttt{C07--C10} (\texttt{ee83}--\texttt{7b71}) & 41 MC/Kluyver/manifest \\
+Thm~\ref{thm:main}: Crossover & Sec.~\ref{sec:main_proof} & \texttt{thm\_30}--\texttt{thm\_33, thm\_40} & \texttt{C11, C16} (\texttt{27b6, bc50}) & 2 AST/$d=2$ dip checks \\
 \bottomrule
 \end{tabular}}
 \end{table}

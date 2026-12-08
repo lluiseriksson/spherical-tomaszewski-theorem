@@ -1,6 +1,6 @@
 /-
 AuditAxioms.lean
-Prints axiom dependencies for all 42 constructive theorems in `SphericalTomaszewski`.
+Prints axiom dependencies for all 43 constructive theorems in `SphericalTomaszewski`.
 Verifies ZERO `sorryAx`, ZERO `Classical.choice`, ZERO `Lean.ofReduceBool`, ZERO `Lean.trustCompiler`.
 -/
 import SphericalTomaszewski

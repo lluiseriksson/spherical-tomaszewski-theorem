@@ -134,7 +134,7 @@ def make_fig1() -> dict:
     for d in (2, 3, 4, 5):
         ax1.plot([d, d], [a0_cert[d], delta_cert[d]], color="#2d6a4f", lw=4.0, solid_capstyle="round", zorder=5)
     ax1.scatter([2, 3, 4, 5], [a0_cert[d] for d in (2, 3, 4, 5)], color="#2d6a4f", s=38, zorder=6,
-                label=r"Certified $[a_0(d), \delta(d)]$ (Thms 2–3)")
+                label=r"Certified $[a_0(d), \delta(d)]$ (Thms 1.2–1.3)")
 
     ax1.set_xticks(dims)
     ax1.set_ylim(0.36, 0.80)
@@ -171,7 +171,7 @@ def make_fig1() -> dict:
     ax2.set_ylim(0.0, 0.195)
     ax2.set_xlabel("Dimension $d$")
     ax2.set_ylabel(r"Curvature $\kappa(d) = \frac{\Gamma(d/2)}{d\sqrt{\pi}\,\Gamma((d-1)/2)}$")
-    ax2.set_title("(b) Exact $O(\\varepsilon^2)$ Curvature Peak at $d = 3$ (Theorem 1b)")
+    ax2.set_title("(b) Exact $O(\\varepsilon^2)$ Curvature Peak at $d = 3$ (Theorem 1.1(b))")
     ax2.grid(True, axis="y", alpha=0.25)
 
     out_path = FIG_DIR / "fig1_crossover_curvature.png"
@@ -227,7 +227,7 @@ def make_fig2() -> None:
     ax2.set_ylim(-0.015, 0.24)
     ax2.set_xlabel(r"Normalized projection coordinate $x \in [-1, 1]$")
     ax2.set_ylabel(r"Slack $F_d(x) - \frac{1}{2} - \tilde{\lambda}_0 h_{q_0}(x)$")
-    ax2.set_title("(b) Certified Non-Negativity of 1D Master Slack (Theorem 2)")
+    ax2.set_title("(b) Certified Non-Negativity of 1D Master Slack (Theorem 1.2)")
     ax2.grid(True, alpha=0.25)
     ax2.legend(loc="upper left", frameon=True, framealpha=0.92)
 

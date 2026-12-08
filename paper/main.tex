@@ -81,7 +81,7 @@ Throughout, for $d\ge 1$ and $a\in S^{n-1}$ (without loss of generality $a_1\ge 
 \[
 \P_d(a) \;:=\; \P\!\left(\left\|\sum_{i=1}^n a_i u_i\right\|_2 \le 1\right), \qquad u_1,\dots,u_n \stackrel{\text{i.i.d.}}{\sim} \Unif(S^{d-1}).
 \]
-Let $F_d(x):=\P(u_{1,1}\le x)$ ($x\in[-1,1]$) denote the cumulative distribution function of the first coordinate of $u\sim\Unif(S^{d-1})$, with symmetric density $f_d(x)=c_d(1-x^2)^{(d-3)/2}$ where $c_d=\frac{\Gamma(d/2)}{\sqrt{\pi}\,\Gamma((d-1)/2)}$.
+Let $F_d(x):=\P(u_{1,1}\le x)$ ($x\in[-1,1]$) denote the cumulative distribution function of the first coordinate of $u\sim\Unif(S^{d-1})$; for $d\ge 2$, $F_d$ has symmetric density $f_d(x)=c_d(1-x^2)^{(d-3)/2}$ on $(-1,1)$ where $c_d=\frac{\Gamma(d/2)}{\sqrt{\pi}\,\Gamma((d-1)/2)}$, while for $d=1$, $u_{1,1}\sim\Unif(\{-1,+1\})$.
 
 \begin{theorem}[Universal All-$d$ Symmetry, the $d=3$ Curvature Peak, and Rayleigh--Uniform Identities]
 \label{thm:universal}
@@ -102,7 +102,7 @@ In particular, every $n=2$ point is a strict local minimizer of $\P_d$ in every 
 \;<\; \kappa(3)=\frac{1}{6}\approx 0.166667,\\
 \kappa(3) &> \kappa(4) > \kappa(5)=\frac{3}{20} > \kappa(6)=\frac{4}{9\pi} > \cdots \searrow 0.
 \end{align*}
-Consequently, $d\mapsto\P_d(a)$ is \emph{not} monotone in $d$: for $a\propto(0.9365,0.3418,0.0785)$, $\P_2(a)=0.503060 < \P_3(a)=0.503209 > \P_4(a)=0.503019 > \P_5(a)=0.502813$.
+Consequently, $d\mapsto\P_d(a)$ is \emph{not} monotone in $d$: for $a\propto(0.9365,0.3418,0.0785)$, $\P_2(a)=0.503136 < \P_3(a)=0.503209 > \P_4(a)=0.503017 > \P_5(a)=0.502813$.
 \item \textbf{Exact $d=3$ Rayleigh--Uniform Identity and All-$d$ Positive Skewness.} For $d=3$ and every $a\in S^{n-1}$ with $|\supp(a)|\ge 2$, letting $S=\sum_{i=1}^n a_i U_i$ with $U_1,\dots,U_n\stackrel{\mathrm{i.i.d.}}{\sim}\Unif[-1,1]$ and continuous density $f_S$,
 \begin{equation}
 \label{eq:rayleigh_uniform}
@@ -199,7 +199,7 @@ $5$ & $0.600000$ & $3/5=0.600000$ & $3/5=0.600000$ & $7.483333$ & $\ge 0.584119$
 \label{fig:crossover}
 \end{figure}
 
-Table~\ref{tab:master} and Figure~\ref{fig:crossover} summarize the exact crossover geometry and the unique $d=3$ curvature peak. Notice why $d\in\{2,3,4,5\}$ forms the exact natural domain of the linear-tangent + Hadamard--Ball architecture: the sharp linear-tangent threshold $a_0^\sharp(d)$ increases with $d$ (reaching $a_0^\sharp(5)=0.600000$ and $a_0^\sharp(6)\approx 0.647129$), whereas the Hadamard--Ball reach $\delta_{\max}(d)$ peaks at $d=3$ and decreases slowly to $\delta_{\max}(5)\approx 0.631$ and $\delta_{\max}(6)\approx 0.605$, creating a first gap precisely at $d=6$ (Section~\ref{sec:provenance}).
+Table~\ref{tab:master} and Figure~\ref{fig:crossover} summarize the exact crossover geometry and the unique $d=3$ curvature peak. Notice why $d\in\{2,3,4,5\}$ forms the exact natural domain of the linear-tangent + Hadamard--Ball architecture: the sharp linear-tangent threshold $a_0^\sharp(d)$ increases steadily with $d$ (reaching $a_0^\sharp(5)=0.600000$ and $a_0^\sharp(6)\approx 0.647129$), whereas the literal Section~\ref{sec:small} Hadamard--Ball + Sonine--P{\'o}lya reach $\delta_{\max}(d)$ rises from $\delta_{\max}(2)\approx 0.5473$ to a peak $\delta_{\max}(5)\approx 0.6420$ before receding to $\delta_{\max}(6)\approx 0.6344$, opening a first narrow gap of $\approx 0.0127$ precisely at $d=6$ (Section~\ref{sec:provenance}).
 
 \section{Universal Symmetry, the \texorpdfstring{$d=3$}{d=3} Curvature Peak, and Rayleigh--Uniform Identities}
 \label{sec:universal}
@@ -273,11 +273,14 @@ Since $0\le t_-(v) < t_+(v) = O(\varepsilon)$ uniformly on $v\in[0,1]$ and $f_d(
 \]
 because $\int_0^1 v^2 f_d(v)\,dv = \tfrac{1}{2}\E[u_{1,1}^2] = \frac{1}{2d}$. Thus $\kappa(d)=\frac{c_d}{d}=\frac{\Gamma(d/2)}{d\sqrt{\pi}\Gamma((d-1)/2)}$, with an even sharper $O(\varepsilon^4)$ remainder.
 
-Finally, by the Gamma functional equation $\Gamma(z+1)=z\Gamma(z)$,
+Finally, writing Wallis's integral $W_k:=\int_0^\pi (\sin\theta)^k\,d\theta = \frac{\sqrt{\pi}\,\Gamma((k+1)/2)}{\Gamma((k+2)/2)}$, we have $\kappa(d)=\frac{1}{d\,W_{d-2}}$ for every $d\ge 2$. Integration by parts gives $W_{d-1}=\frac{d-2}{d-1}W_{d-3}$ ($d\ge 3$) and Cauchy--Schwarz gives $W_{d-2}^2 < W_{d-3}W_{d-1}$ strictly, so for every $d\ge 4$,
 \[
-\frac{\kappa(d+2)}{\kappa(d)} \;=\; \frac{d}{d+2}\cdot\frac{d/2}{(d-1)/2} \;=\; \frac{d^2}{(d+2)(d-1)} \;=\; \frac{d^2}{d^2+d-2} \;<\; 1 \qquad (\forall\, d\ge 3),
+\left(\frac{\kappa(d+1)}{\kappa(d)}\right)^2
+\;=\; \frac{d^2}{(d+1)^2}\cdot\frac{W_{d-2}^2}{W_{d-1}^2}
+\;<\; \frac{d^2}{(d+1)^2}\cdot\frac{W_{d-3}}{W_{d-1}}
+\;=\; \frac{d^2(d-1)}{(d+1)^2(d-2)} \;<\; 1,
 \]
-formalized in Lean~4 as \texttt{thm\_09\_kappa\_chain\_strict\_decrease}. Direct evaluation gives $\kappa(2)=\kappa(4)=\frac{1}{2\pi}$, $\kappa(3)=\frac{1}{6}$, $\kappa(5)=\frac{3}{20}$, and $\kappa(6)=\frac{4}{9\pi}$, satisfying $\kappa(3)>\kappa(2)=\kappa(4)>\kappa(5)>\kappa(6)$ (Lean~4 \texttt{thm\_05}--\texttt{thm\_10} and exact-$\Q$ certificate \texttt{C02}). Since $\kappa(3)>\kappa(2)$, for sufficiently small $\varepsilon>0$ we must have $\P_3 > \P_2$, disproving dimensional monotonicity; the explicit normalized witness $a\propto(0.9365,0.3418,0.0785)$ verifies $\P_2=0.503060 < \P_3=0.503209 > \P_4=0.503019 > \P_5=0.502813$ directly.
+because $(d+1)^2(d-2)-d^2(d-1) = d^2-3d-2 = (d-4)(d+1)+2 \ge 2 > 0$. Moreover, $W_{d-2}W_{d-1}=\frac{2\pi}{d-1}$ and $W_{d-2}>W_{d-1}$ imply $W_{d-2}>\sqrt{\frac{2\pi}{d-1}}$, whence $\kappa(d)<\frac{\sqrt{d-1}}{d\sqrt{2\pi}}\to 0$ as $d\to\infty$ (with two-step ratio $\frac{\kappa(d+2)}{\kappa(d)}=\frac{d^2}{(d+2)(d-1)}<1$ for $d\ge 3$, formalized in Lean~4 as \texttt{thm\_09}). Direct evaluation gives $\kappa(2)=\kappa(4)=\frac{1}{2\pi}$, $\kappa(3)=\frac{1}{6}$, $\kappa(5)=\frac{3}{20}$, and $\kappa(6)=\frac{4}{9\pi}$, establishing the strict unimodal chain $\kappa(2)=\kappa(4)<\kappa(3)$ and $\kappa(3)>\kappa(4)>\kappa(5)>\kappa(6)>\cdots\searrow 0$ (Lean~4 \texttt{thm\_05}--\texttt{thm\_10} and exact-$\Q$ certificate \texttt{C02}). Since $\kappa(3)>\kappa(2)$, for sufficiently small $\varepsilon>0$ we must have $\P_3 > \P_2$, disproving dimensional monotonicity; evaluating the exact Fubini integral~\eqref{eq:fubini_exact} on the normalized witness $a\propto(0.9365,0.3418,0.0785)$ gives $\P_2=0.503136 < \P_3=0.503209 > \P_4=0.503017 > \P_5=0.502813$ to 15-digit precision.
 \end{proof}
 
 \subsection{Proof of Theorem~\ref{thm:universal}(c): \texorpdfstring{$d=3$}{d=3} Rayleigh--Uniform Identity, Edgeworth Law, and Mercedes Frame}
@@ -338,7 +341,7 @@ Since $v_1+v_2+v_3=0$, the two aligned sign vectors $\varepsilon=\pm(1,1,1)$ giv
 \section{Linear-Tangent Conditioning for Large Weights (Proof of Theorem~\ref{thm:large})}
 \label{sec:large}
 
-Fix $d\ge 2$ and $a=(a_1,\dots,a_n)\in S^{n-1}$ with $a_n = \max_i a_i \in (0,1)$ and $n\ge 2$ (if $a_n=1$, then $\P_d(a)=1$). Set $s:=1-a_n^2 = \sum_{i=1}^{n-1} a_i^2 > 0$, $q:=\frac{a_n}{\sqrt{s}}>0$, and let $R:=\sum_{i=1}^{n-1} a_i u_i$ be the residual random flight independent of $u_n$. Then $\E[\|R\|_2^2]=s$.
+Fix $d\ge 2$ and $a=(a_1,\dots,a_n)\in S^{n-1}$ with $n\ge 2$. By rotational and antipodal invariance of $u_i$, relabeling coordinates and adjusting signs we may assume $a_i\ge 0$ with largest weight $a_n = \max_i |a_i| \in (0,1)$ (if $a_n=1$, then $\P_d(a)=1$). Set $s:=1-a_n^2 = \sum_{i=1}^{n-1} a_i^2 > 0$, $q:=\frac{a_n}{\sqrt{s}}>0$, and let $R:=\sum_{i=1}^{n-1} a_i u_i$ be the residual random flight independent of $u_n$. Then $\E[\|R\|_2^2]=s$.
 
 \begin{lemma}[1D Master Reduction and Strict $q$-Monotonicity]
 \label{lem:linear_tangent}
@@ -395,7 +398,7 @@ Finally, if $|\supp(a)|\ge 3$, then $R=\sum_{i=1}^{n-1} a_i u_i$ has at least tw
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:large}]
-By Lemma~\ref{lem:linear_tangent}, it suffices to verify $\tilde{\lambda}_0\le q_0$ and the 1D inequality $F_d(x)-\frac{1}{2}\ge \tilde{\lambda}_0\,h_{q_0}(x)$ on $[-1,1]$ (with strictness on $(-1,1)\setminus\{0\}$) for each $d\in\{2,3,4,5\}$. Figure~\ref{fig:tangent} illustrates both the global minorant $\Psi_d(y)\ge L_d(y)$ and the strictly positive 1D slack.
+By Lemma~\ref{lem:linear_tangent}, it suffices to verify $\tilde{\lambda}_0\le q_0$ and the 1D inequality $F_d(x)-\frac{1}{2}\ge \tilde{\lambda}_0\,h_{q_0}(x)$ on $[-1,1]$ (with strictness on $[-1,1]\setminus\{0\}$) for each $d\in\{2,3,4,5\}$. Figure~\ref{fig:tangent} illustrates both the global minorant $\Psi_d(y)\ge L_d(y)$ and the strictly positive 1D slack.
 
 \medskip
 \noindent\textbf{Case $d=2$ ($q_0=\tfrac{1}{\sqrt{3}}$, $\tilde{\lambda}_0=\tfrac{1}{\pi}$, $a_0=\tfrac{1}{2}$).}
@@ -498,7 +501,7 @@ Setting $w:=u^2\in[0, r_{\nu,1}^2)$, the function
 \]
 satisfies $\psi(0)=0$, $\psi'(0)=-\sum_{k\ge 1} r_{\nu,k}^{-2} = -\frac{1}{2d}$, and $\psi''(w)=-\sum_{k\ge 1}(r_{\nu,k}^2-w)^{-2} < 0$ strictly on $[0,r_{\nu,1}^2)$. Thus $\psi$ is strictly concave on $[0,r_{\nu,1}^2)$.
 
-Fix $t\in[0,T_0]$ and write $w_i:=a_i^2 t^2 \in [0, \delta^2 t^2]\subseteq[0,r_{\nu,1}^2)$ with $\sum_{i=1}^n w_i = t^2$.
+Fix $t\in[0,T_0)$ and write $w_i:=a_i^2 t^2 \in [0, \delta^2 t^2]\subseteq[0,r_{\nu,1}^2)$ with $\sum_{i=1}^n w_i = t^2$ (the right endpoint $t=T_0$ follows immediately by continuity of $j_\nu$).
 \begin{itemize}[leftmargin=2em,itemsep=2pt]
 \item \emph{Upper bound:} By concavity $\psi(w_i)\le \psi(0)+\psi'(0)w_i = -\frac{w_i}{2d}$, summing over $i$ yields $\log\Phi_a(t)=\sum_i\psi(w_i)\le -\frac{t^2}{2d}$.
 \item \emph{Lower bound:} Minimizing the concave separable sum $\sum_{i=1}^n \psi(w_i)$ over the polytope $\{w\in[0,\delta^2 t^2]^n : \sum_i w_i = t^2\}$ is attained at an extreme point, which puts $m=\lfloor 1/\delta^2\rfloor$ coordinates at the upper boundary $\delta^2 t^2$, one coordinate at the remainder $r_{\mathrm{rem}}^2 t^2$, and the rest at $0$. Exponentiating gives $P_{\mathrm{ext}}(t)\le\Phi_a(t)$.
@@ -561,21 +564,21 @@ Subtracting the two identities in~\eqref{eq:kluyver} gives
 \[
 \P_d(a) \;=\; \P(\chi^2_d\le d) - \int_0^\infty K_d(t)\bigl(e^{-t^2/(2d)} - \Phi_a(t)\bigr)\,dt.
 \]
-We split $[0,\infty)$ into three intervals $[0, T_0]$, $[T_0, T_{\mathrm{end}}]$, and $[T_{\mathrm{end}},\infty)$, where $T_0:=r_{\nu,1}^{\mathrm{lo}}/\delta$ and $T_{\mathrm{end}}\in\{24,16,20,18\}$ for $d=2,3,4,5$:
+We split $[0,\infty)$ into three intervals $[0, T_0^{\mathrm{lo}}]$, $[T_0^{\mathrm{lo}}, T_{\mathrm{end}}]$, and $[T_{\mathrm{end}},\infty)$, where $T_0^{\mathrm{lo}}:=r_{\nu,1}^{\mathrm{lo}}/\delta < T_0$ (written $T_0$ in Table~\ref{tab:master}) and $T_{\mathrm{end}}\in\{24,16,20,18\}$ for $d=2,3,4,5$:
 \begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em]
-\item \emph{Low frequencies $[0,T_0]$:} By~\eqref{eq:sandwich}, $0\le e^{-t^2/(2d)}-\Phi_a(t)\le e^{-t^2/(2d)}-P_{\mathrm{ext}}(t)$ everywhere on $[0,T_0]$. Thus whenever $K_d(t)\le 0$, the integrand $K_d(t)(e^{-t^2/(2d)}-\Phi_a(t))$ is \emph{non-positive} (helping us!), so
+\item \emph{Low frequencies $[0,T_0^{\mathrm{lo}}]$:} By~\eqref{eq:sandwich}, $0\le e^{-t^2/(2d)}-\Phi_a(t)\le e^{-t^2/(2d)}-P_{\mathrm{ext}}(t)$ everywhere on $[0,T_0^{\mathrm{lo}}]$. Thus whenever $K_d(t)\le 0$, the integrand $K_d(t)(e^{-t^2/(2d)}-\Phi_a(t))$ is \emph{non-positive}, so
 \[
-\int_0^{T_0} K_d(t)\bigl(e^{-t^2/(2d)} - \Phi_a(t)\bigr)\,dt
-\;\le\; \int_0^{T_0} K_d^+(t)\bigl(e^{-t^2/(2d)} - P_{\mathrm{ext}}(t)\bigr)\,dt \;=:\; \mathcal{L}_{\mathrm{low}},
+\int_0^{T_0^{\mathrm{lo}}} K_d(t)\bigl(e^{-t^2/(2d)} - \Phi_a(t)\bigr)\,dt
+\;\le\; \int_0^{T_0^{\mathrm{lo}}} K_d^+(t)\bigl(e^{-t^2/(2d)} - P_{\mathrm{ext}}(t)\bigr)\,dt \;=:\; \mathcal{L}_{\mathrm{low}},
 \]
 where $K_d^+(t):=\max(0,K_d(t))$ and $K_d^-(t):=\max(0,-K_d(t))$.
-\item \emph{Mid frequencies $[T_0, T_{\mathrm{end}}]$:} By Lemma~\ref{lem:tail_env}, $|\Phi_a(t)|\le E_d(t;\delta)$. Keeping exact track of the sign of $K_d(t)$ yields the pointwise bound
+\item \emph{Mid frequencies $[T_0^{\mathrm{lo}}, T_{\mathrm{end}}]$:} By Lemma~\ref{lem:tail_env}, $|\Phi_a(t)|\le E_d(t;\delta)$. Keeping exact track of the sign of $K_d(t)$ yields the pointwise bound
 \[
 K_d(t)\bigl(e^{-t^2/(2d)} - \Phi_a(t)\bigr)
 \;\le\; K_d^+(t)\bigl(e^{-t^2/(2d)} + E_d(t;\delta)\bigr) + K_d^-(t)\max\!\left(0,\, E_d(t;\delta) - e^{-t^2/(2d)}\right),
 \]
-whose integral over $[T_0,T_{\mathrm{end}}]$ we denote by $\mathcal{L}_{\mathrm{mid}}$. (For $d=4$ we conservatively replace the exponent $1/\delta^2=49/16$ by $3<49/16$, and for $d=5$ we replace $1/\delta^2=25/9$ by $11/4<25/9$; Lean \texttt{thm\_39}.)
-\item \emph{Infinite tail $[T_{\mathrm{end}},\infty)$:} Combining the uniform kernel envelopes from Lemma~\ref{lem:tail_env} ($|K_2(t)|=|J_1(t)|\le 0.81 t^{-1/2}$, $|K_3(t)|\le \tfrac{7}{10}$, $|K_4(t)|\le 0.41 t^{1/2}$, $|K_5(t)|\le\tfrac{1}{4}t$ on $t\ge T_{\mathrm{end}}$) with the algebraic decay of $E_d(t;\delta)$ yields an elementary closed-form upper bound $\mathcal{L}_\infty = O(T_{\mathrm{end}}^{-3/2})$ ($d=2$) or $O(T_{\mathrm{end}}^{-3})$ ($d=3,4,5$) plus a negligible Gaussian remainder $<10^{-14}$.
+whose integral over $[T_0^{\mathrm{lo}},T_{\mathrm{end}}]$ we denote by $\mathcal{L}_{\mathrm{mid}}$. (For $d=4$ we conservatively replace the exponent $1/\delta^2=49/16$ by $3<49/16$, and for $d=5$ we replace $1/\delta^2=25/9$ by $11/4<25/9$; Lean \texttt{thm\_39}.)
+\item \emph{Infinite tail $[T_{\mathrm{end}},\infty)$:} Explicit elementary bounds on the radial kernels give $|K_2(t)|=|J_1(t)|\le 0.81\,t^{-1/2}$ ($t\ge 10$, Lemma~\ref{lem:tail_env}), $|K_3(t)|=\frac{2}{\pi}\left|\frac{\sin t}{t}-\cos t\right|\le\frac{2}{\pi}\left(1+\frac{1}{16}\right)<\frac{7}{10}$ ($t\ge 16$), $|K_4(t)|=\frac{1}{2}t|J_2(t)|\le 0.41\,t^{1/2}$ ($t\ge 10$, Lemma~\ref{lem:tail_env}), and $|K_5(t)|=\frac{2}{3\pi}\left|\left(\frac{3}{t}-t\right)\sin t - 3\cos t\right|\le\frac{2}{3\pi}\left(t+3+\frac{3}{18}\right)<\frac{1}{4}t$ ($t\ge 18$, \texttt{C10}). Combining these with the algebraic decay of $E_d(t;\delta)$ (using the conservative exponent $5/2 < 11/4 < 25/9$ on $[18,\infty)$ for $d=5$) yields an elementary closed-form upper bound $\mathcal{L}_\infty = O(T_{\mathrm{end}}^{-3/2})$ ($d=2$) or $O(T_{\mathrm{end}}^{-3})$ ($d=3,4,5$) plus a negligible Gaussian remainder $<10^{-13}$.
 \end{enumerate}
 
 The script \texttt{scripts/verify\_zero\_float.py} (audited by its own Python AST self-check \texttt{C16} to contain zero floating-point literals, zero \texttt{float()} calls, zero \texttt{/} or \texttt{**} operators, and zero \texttt{limit\_denominator} calls) evaluates $\P(\chi^2_d\le d)$ from below via all-positive incomplete Gamma Taylor series (\texttt{C01}) and rigorously encloses $\mathcal{L}_{\mathrm{low}}$, $\mathcal{L}_{\mathrm{mid}}$, and $\mathcal{L}_\infty$ from above on uniform rational grids ($h_{\mathrm{low}}=1/100$, $h_{\mathrm{tail}}=1/20$) using alternating Taylor series with certified remainder bounds for $\sin,\cos,\exp,J_0,J_1,J_2$ and exact Lipschitz enclosures for $K_d$. Certificates \texttt{C07--C10} (Table~\ref{tab:master}) certify $\P_d(a)\ge \P(\chi^2_d\le d)-\mathcal{L}_{\mathrm{low}}-\mathcal{L}_{\mathrm{mid}}-\mathcal{L}_\infty \ge 0.531364, 0.560830, 0.524059, 0.509280 > \tfrac{1}{2}$ for $d=2,3,4,5$, respectively.
@@ -584,20 +587,20 @@ The script \texttt{scripts/verify\_zero\_float.py} (audited by its own Python AS
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig3_hadamard_equal_weights.png}
-\caption{(a) Hadamard--Ball radial Fourier--Bessel sandwich $P_{\mathrm{ext}}(t)\le\Phi_a(t)\le e^{-t^2/(2d)}$ on $[0,T_0]$ and Sonine--P{\'o}lya power tail envelope $E_d(t;\delta)$ on $[T_0,\infty)$ for $d=4, \delta=4/7$, contrasted against equal-weight characteristic functions ($n=5,8$). (b) Equal-weight probabilities $\P_d(1/\sqrt{n},\dots,1/\sqrt{n})$ across $n=2,\dots,12$ and $d\in\{2,3,4,5,10\}$, highlighting the non-monotone $d=2$ dip at $n=5$ ($0.607395 < 0.616302$) versus smooth convergence to $\P(\chi^2_d\le d)$ for $d\ge 3$.}
+\caption{(a) Hadamard--Ball radial Fourier--Bessel sandwich $P_{\mathrm{ext}}(t)\le\Phi_a(t)\le e^{-t^2/(2d)}$ on $[0,T_0]$ and Sonine--P{\'o}lya power tail envelope $E_d(t;\delta)$ on $[T_0,\infty)$ for $d=4, \delta=4/7$, contrasted against equal-weight characteristic functions ($n=5,8$). (b) Equal-weight probabilities $\P_d(1/\sqrt{n},\dots,1/\sqrt{n})$ across $n=2,\dots,12$ and $d\in\{2,3,4,5,10\}$, highlighting the non-monotone $d=2$ dip at $n=5$ ($0.607395 < 0.616395$) versus smooth convergence to $\P(\chi^2_d\le d)$ for $d\ge 3$.}
 \label{fig:hadamard}
 \end{figure}
 
 \begin{table}[t]
 \centering
-\caption{Equal-weight spherical Tomaszewski probabilities $\P_d(1/\sqrt{n},\dots,1/\sqrt{n})$ across $d\in\{2,3,4,5,10\}$ (computed programmatically via high-accuracy Kluyver quadrature; exact analytic values at $n=2$ and $d=3, n=3,4,5$). Note the unique non-monotone dip at $(d,n)=(2,5)$.}
+\caption{Equal-weight spherical Tomaszewski probabilities $\P_d(1/\sqrt{n},\dots,1/\sqrt{n})$ across $d\in\{2,3,4,5,10\}$ (computed programmatically via exact angular integrals for $d=2, n=3,4$, high-accuracy Kluyver quadrature for $n\ge 5$ and $d\ge 3$, and exact analytic formulas at $n=2$ and $d=3, n=3,4,5$). Note the unique non-monotone dip at $(d,n)=(2,5)$.}
 \label{tab:equal_weights}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}cccccccccc@{}}
 \toprule
 $d$ & $n=2$ & $n=3$ & $n=4$ & $n=5$ & $n=6$ & $n=8$ & $n=10$ & $n=12$ & $\P(\chi^2_d\le d)$ \\
 \midrule
-$2$ & $0.500000$ & $0.601403$ & $0.616302$ & $\mathbf{0.607395}$ & $0.616293$ & $0.619601$ & $0.622336$ & $0.624076$ & $0.632121$ \\
+$2$ & $0.500000$ & $0.601367$ & $0.616395$ & $\mathbf{0.607395}$ & $0.616293$ & $0.619601$ & $0.622336$ & $0.624076$ & $0.632121$ \\
 $3$ & $0.500000$ & $0.566987$ & $0.583333$ & $0.586752$ & $0.591054$ & $0.595783$ & $0.598482$ & $0.600226$ & $0.608375$ \\
 $4$ & $0.500000$ & $0.552092$ & $0.567256$ & $0.573018$ & $0.576982$ & $0.581657$ & $0.584311$ & $0.586024$ & $0.593994$ \\
 $5$ & $0.500000$ & $0.543695$ & $0.557619$ & $0.563788$ & $0.567647$ & $0.572181$ & $0.574754$ & $0.576413$ & $0.584120$ \\
@@ -606,7 +609,7 @@ $10$ & $0.500000$ & $0.527268$ & $0.537368$ & $0.542577$ & $0.545784$ & $0.54954
 \end{tabular}}
 \end{table}
 
-Figure~\ref{fig:hadamard} and Table~\ref{tab:equal_weights} display the Hadamard--Ball sandwich for $d=4$ alongside the equal-weight profiles $\P_d(1/\sqrt{n},\dots,1/\sqrt{n})$: remarkably, for $d=2$ the equal-weight probability rises from $0.500000$ ($n=2$) to $0.616302$ ($n=4$) and then \emph{dips} to $0.607395$ at $n=5$ before rising toward $1-e^{-1}\approx 0.632121$, whereas for $d\ge 3$ the sequence rises monotonically toward $\P(\chi^2_d\le d)$.
+Figure~\ref{fig:hadamard} and Table~\ref{tab:equal_weights} display the Hadamard--Ball sandwich for $d=4$ alongside the equal-weight profiles $\P_d(1/\sqrt{n},\dots,1/\sqrt{n})$: remarkably, for $d=2$ the equal-weight probability rises from $0.500000$ ($n=2$) to $0.616395$ ($n=4$) and then \emph{dips} to $0.607395$ at $n=5$ before rising toward $1-e^{-1}\approx 0.632121$, whereas for $d\ge 3$ the sequence rises monotonically toward $\P(\chi^2_d\le d)$.
 
 \section{Proof of Theorem~\ref{thm:main} and Strict Uniqueness of Extremizers}
 \label{sec:main_proof}
@@ -639,13 +642,13 @@ Table~\ref{tab:provenance} records the exact provenance of every claim in the ma
 
 \begin{table}[t]
 \centering
-\caption{Complete provenance map linking each mathematical claim to its inline proof, zero-import Lean~4.36.0 theorems, AST-audited exact-$\Q$ certificates, and adversarial tests.}
+\caption{Complete provenance map linking each mathematical claim to its inline analytic proof, its zero-import Lean~4.36.0 algebraic core theorems (\texttt{0 Classical.choice}; continuous analysis and measure-theoretic steps are proved inline), AST-audited exact-$\Q$ certificates, and adversarial tests (103 \texttt{pytest} checks total).}
 \label{tab:provenance}
 \scriptsize
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lllll@{}}
 \toprule
-Result / Claim & Analytic Proof & Lean~4.36.0 (\texttt{0 Classical.choice}) & Exact-$\Q$ Cert. (SHA-256) & Adversarial Tests \\
+Result / Claim & Analytic Proof & Lean~4.36.0 Algebraic Cores & Exact-$\Q$ Cert. (SHA-256) & Adversarial Tests \\
 \midrule
 Thm~\ref{thm:universal}(a): All-$d$ $n=3$ & Sec.~\ref{sec:universal} (3-line) & \texttt{thm\_01}--\texttt{thm\_04} & \texttt{C15} (\texttt{33f400b2}) & 36 \texttt{pytest} checks \\
 Thm~\ref{thm:universal}(b): $\kappa(d)$ peak at $d=3$ & Sec.~\ref{sec:universal} (Fubini) & \texttt{thm\_05}--\texttt{thm\_10} & \texttt{C02} (\texttt{878f374b}) & 8 \texttt{pytest} checks \\
@@ -664,7 +667,7 @@ Thm~\ref{thm:main}: Crossover & Sec.~\ref{sec:main_proof} & \texttt{thm\_30}--\t
 While Theorems~\ref{thm:large}--\ref{thm:main} completely resolve $d\in\{2,3,4,5\}$, the dimensional crossover in Figure~\ref{fig:crossover}(a) reveals three sharp open problems for $d\ge 6$:
 
 \begin{openproblem}[Closing $d=6$ ($S^5$) via Higher-Degree Moment Minorants]
-At $d=6$, the sharp linear-tangent threshold $a_0^\sharp(6)\approx 0.6471$ exceeds the pure Hadamard--Ball reach $\delta_{\max}(6)\approx 0.605$ by $\approx 0.042$. Exploratory computations indicate that replacing the linear minorant $L_6(y)$ on $\Psi_6(y)$ by a cubic minorant exploiting the exact second and third moments of $Y=\|R\|_2^2$ (or conditioning on the two largest weights $(a_n, a_{n-1})$ simultaneously) lowers the large-weight threshold below $0.60$. Can this close $d=6$ (and $d=7,8$) with the same zero-float rigor?
+At $d=6$, the sharp linear-tangent threshold $a_0^\sharp(6)\approx 0.6471$ exceeds the pure Hadamard--Ball reach $\delta_{\max}(6)\approx 0.6344$ by only $\approx 0.0127$. Exploratory computations indicate that replacing the linear minorant $L_6(y)$ on $\Psi_6(y)$ by a cubic minorant exploiting the exact second and third moments of $Y=\|R\|_2^2$ (or conditioning on the two largest weights $(a_n, a_{n-1})$ simultaneously) lowers the large-weight threshold below $0.62$. Can this close $d=6$ (and $d=7,8$) with the same zero-float rigor?
 \end{openproblem}
 
 \begin{openproblem}[Unified All-$d$ Spherical Tomaszewski Theorem]

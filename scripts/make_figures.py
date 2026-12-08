@@ -19,7 +19,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from scipy import integrate, special
+from scipy import integrate, optimize, special
 
 ROOT = Path(__file__).resolve().parent.parent
 FIG_DIR = ROOT / "paper" / "figures"
@@ -112,9 +112,68 @@ def make_fig1() -> dict:
 
     # Theorem 2 explicit algebraic thresholds (d=2..5)
     a0_cert = {2: 0.5, 3: 1.0 / math.sqrt(5.0), 4: 2.0 / math.sqrt(13.0), 5: 0.6}
-    # Theorem 3 explicit certified delta(d) (d=2..5) + numerical Hadamard-Ball delta_max for d=6..8
+    # Theorem 3 explicit certified delta(d) (d=2..5) + literal Section 4.3 Hadamard-Ball reach delta_max(d)
     delta_cert = {2: 0.5, 3: 0.5, 4: 4.0 / 7.0, 5: 0.6}
-    delta_num_ext = {2: 0.635, 3: 0.676, 4: 0.659, 5: 0.631, 6: 0.605, 7: 0.583, 8: 0.564}
+
+    def first_zero(nu: float) -> float:
+        if nu == 0.5:
+            return math.pi
+        lo = nu + 1.5
+        while special.jv(nu, lo) > 0:
+            lo += 0.2
+        return float(optimize.brentq(lambda u: special.jv(nu, u), lo - 0.2, lo))
+
+    def compute_c_env(dim: int) -> float:
+        if dim == 2:
+            return math.sqrt(2.0 / math.pi)
+        if dim == 3:
+            return 1.0
+        nu = dim / 2.0 - 1.0
+        r1 = first_zero(nu)
+        w2 = 1.0 - (4 * nu * nu - 1.0) / (4 * r1 * r1)
+        enu = r1 * (special.jv(nu - 1.0, r1) ** 2) / w2
+        return math.gamma(dim / 2.0) * (2.0 ** nu) * math.sqrt(enu)
+
+    def sec43_lb(dim: int, delta: float) -> float:
+        nu = dim / 2.0 - 1.0
+        r1 = first_zero(nu)
+        t0 = r1 / delta
+        p_gauss = float(special.gammainc(dim / 2.0, dim / 2.0))
+        m = int(math.floor(1.0 / (delta * delta)))
+        rem = math.sqrt(max(0.0, 1.0 - m * delta * delta))
+        c_d = compute_c_env(dim)
+        p_exp = (dim - 1) / 2.0
+        exp_pow = 1.0 / (delta * delta)
+
+        def low_int(t: float) -> float:
+            k = kernel_k(dim, t)
+            if k <= 0.0:
+                return 0.0
+            g = math.exp(-t * t / (2.0 * dim))
+            pext = (j_norm(dim, delta * t) ** m) * (j_norm(dim, rem * t) if rem > 0 else 1.0)
+            return k * max(0.0, g - pext)
+
+        def tail_int(t: float) -> float:
+            k = kernel_k(dim, t)
+            g = math.exp(-t * t / (2.0 * dim))
+            base = min(1.0, c_d / ((delta * t) ** p_exp))
+            env = max(g, base ** exp_pow)
+            return k * (g + env) if k >= 0.0 else (-k) * max(0.0, env - g)
+
+        l_low, _ = integrate.quad(low_int, 0.0, t0, limit=300, epsabs=1e-7)
+        l_tail, _ = integrate.quad(tail_int, t0, 50.0, limit=400, epsabs=1e-7)
+        return p_gauss - l_low - l_tail
+
+    delta_num_ext: dict[int, float] = {}
+    for d in dims:
+        lo_d, hi_d = 0.45, 0.72
+        for _ in range(25):
+            mid_d = 0.5 * (lo_d + hi_d)
+            if sec43_lb(int(d), mid_d) > 0.5:
+                lo_d = mid_d
+            else:
+                hi_d = mid_d
+        delta_num_ext[int(d)] = round(lo_d, 6)
 
     ax1.plot(dims, a0_sharp, "o-", color="#1b4965", lw=2.0, ms=6, label=r"Linear-tangent limit $a_0^{\sharp}(d)$")
     ax1.plot(dims, [delta_num_ext[d] for d in dims], "s--", color="#bc4749", lw=2.0, ms=6,
@@ -179,6 +238,7 @@ def make_fig1() -> dict:
     plt.close(fig)
     return {
         "a0_sharp": {str(int(d)): round(float(v), 6) for d, v in zip(dims, a0_sharp)},
+        "delta_max_sec43": {str(int(d)): delta_num_ext[int(d)] for d in dims},
         "kappa": {str(int(d)): round(float(v), 6) for d, v in zip(dims_k, kappas)},
     }
 
@@ -283,8 +343,43 @@ def make_fig3() -> dict:
     palette = {2: "#1b4965", 3: "#bc4749", 4: "#2a9d8f", 5: "#e76f51", 10: "#6d597a"}
     markers = {2: "o", 3: "s", 4: "^", 5: "D", 10: "v"}
 
+    def p2_n3_exact() -> float:
+        def inner(t1: float) -> float:
+            rhs = -math.cos(t1) / (2.0 * math.cos(t1 / 2.0))
+            if rhs >= 1.0:
+                return 1.0
+            if rhs <= -1.0:
+                return 0.0
+            return (math.pi - math.acos(rhs)) / math.pi
+        val, _ = integrate.quad(inner, 0.0, math.pi, epsabs=1e-13, epsrel=1e-13, limit=200)
+        return val / math.pi
+
+    def p2_n4_exact() -> float:
+        def inner(a: float, b: float) -> float:
+            r1 = 2.0 * math.cos(a / 2.0)
+            r2 = 2.0 * math.cos(b / 2.0)
+            if r1 * r2 < 1e-15:
+                return 1.0 if r1 * r1 + r2 * r2 <= 4.0 else 0.0
+            rhs = (4.0 - r1 * r1 - r2 * r2) / (2.0 * r1 * r2)
+            if rhs >= 1.0:
+                return 1.0
+            if rhs <= -1.0:
+                return 0.0
+            return (math.pi - math.acos(rhs)) / math.pi
+        val, _ = integrate.dblquad(inner, 0.0, math.pi, 0.0, math.pi, epsabs=1e-10, epsrel=1e-10)
+        return val / (math.pi * math.pi)
+
     for dim in (2, 3, 4, 5, 10):
-        vals = [0.5 if n == 2 else prob_kluyver(dim, [1.0] * n, t_max=140.0) for n in ns]
+        vals = []
+        for n in ns:
+            if n == 2:
+                vals.append(0.5)
+            elif dim == 2 and n == 3:
+                vals.append(p2_n3_exact())
+            elif dim == 2 and n == 4:
+                vals.append(p2_n4_exact())
+            else:
+                vals.append(prob_kluyver(dim, [1.0] * n, t_max=180.0))
         eq_table[str(dim)] = {str(n): round(v, 6) for n, v in zip(ns, vals)}
         p_inf = float(special.gammainc(dim / 2.0, dim / 2.0))
         eq_table[str(dim)]["inf"] = round(p_inf, 6)
@@ -315,9 +410,27 @@ def main() -> None:
     make_fig2()
     d3 = make_fig3()
 
-    # Also compute exact witness values for Theorem 1b monotonicity counterexample
+    # Also compute exact 15-digit Fubini witness values for Theorem 1.1(b) monotonicity counterexample
     w_ce = [0.9365, 0.3418, 0.0785]
-    ce_vals = {str(d): round(prob_kluyver(d, w_ce, t_max=120.0), 6) for d in (2, 3, 4, 5)}
+    w_norm = np.asarray(w_ce, dtype=float)
+    w_norm /= np.linalg.norm(w_norm)
+    eps = float(w_norm[2])
+    s12 = math.sqrt(1.0 - eps * eps)
+    cs = float(w_norm[0] * w_norm[1]) / (s12 * s12)
+
+    def f_dim(dim: int, x: float) -> float:
+        cd = math.gamma(dim / 2.0) / (math.sqrt(math.pi) * math.gamma((dim - 1) / 2.0))
+        return cd * ((1.0 - x * x) ** ((dim - 3) / 2.0))
+
+    ce_vals = {}
+    for d in (2, 3, 4, 5):
+        def f_int(v: float) -> float:
+            disc = math.sqrt(1.0 - eps * eps + eps * eps * v * v)
+            tp = min(1.0, (eps * eps * v * v + eps * v * disc) / (cs * (1.0 - eps * eps)))
+            tm = min(1.0, (-eps * eps * v * v + eps * v * disc) / (cs * (1.0 - eps * eps)))
+            return (float(F_d(d, tp)) - float(F_d(d, tm))) * f_dim(d, v)
+        val, _ = integrate.quad(f_int, 0.0, 1.0, epsabs=1e-13, epsrel=1e-13, limit=200)
+        ce_vals[str(d)] = round(0.5 + val, 6)
 
     out = {
         "fig1": d1,

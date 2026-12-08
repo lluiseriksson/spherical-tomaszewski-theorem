@@ -1,0 +1,278 @@
+{
+  "all_passed": true,
+  "certificates": {
+    "C01": {
+      "data": {
+        "chi2_lbs": {
+          "2": "0.63212055",
+          "3": "0.60837482",
+          "4": "0.59399415",
+          "5": "0.58411981"
+        },
+        "id": "C01",
+        "pi_hi": "3.1415926535",
+        "pi_lo": "3.1415926535",
+        "title": "Exact Machin pi enclosure & positive-series chi^2_d CDF lower bounds (d = 2, 3, 4, 5)"
+      },
+      "sha256": "0a5b5b5d57154691a2d307fe81f800c87b462499d17ddad645d39e16bfa16936",
+      "title": "Exact Machin pi enclosure & positive-series chi^2_d CDF lower bounds (d = 2, 3, 4, 5)"
+    },
+    "C02": {
+      "data": {
+        "id": "C02",
+        "kappa_2_hi": "0.15915494",
+        "kappa_3": "1/6",
+        "kappa_5": "3/20",
+        "kappa_6_hi": "0.14147106",
+        "title": "Exact O(eps^2) curvature peak at d = 3: kappa(3) = 1/6 > kappa(2) = kappa(4) = 1/(2*pi) > kappa(5) = 3/20"
+      },
+      "sha256": "878f374b6a4198ece27dd35231455af0069a42463c03228f5442a107f86d3e84",
+      "title": "Exact O(eps^2) curvature peak at d = 3: kappa(3) = 1/6 > kappa(2) = kappa(4) = 1/(2*pi) > kappa(5) = 3/20"
+    },
+    "C03": {
+      "data": {
+        "id": "C03",
+        "n3_iv": [
+          "0.56698729",
+          "0.56698729"
+        ],
+        "n4_exact": "7/12",
+        "n5_exact_formula": "(-53/24) + (5/4)*sqrt(5)",
+        "n5_iv": [
+          "0.58675163",
+          "0.58675163"
+        ],
+        "title": "Exact d = 3 Rayleigh-Uniform closed forms: n=3 (1-sqrt(3)/4), n=4 (7/12), n=5 exact Q(sqrt(5))"
+      },
+      "sha256": "aebeabee8a720ab4c6c461b1fe6a0d3d8720bd2b98ee824ec8c0aa4fec8cba9a",
+      "title": "Exact d = 3 Rayleigh-Uniform closed forms: n=3 (1-sqrt(3)/4), n=4 (7/12), n=5 exact Q(sqrt(5))"
+    },
+    "C04": {
+      "data": {
+        "d2_endpoint_lb": "1.70235026",
+        "d2_pi_half_ub": "1.57079632",
+        "d4_margin": "1/18",
+        "d5_margin": "1/3",
+        "id": "C04",
+        "title": "Exact linear-tangent conditioning proofs & crossover checks for d = 2, 3, 4, 5"
+      },
+      "sha256": "3fc638494d625b19250222d6fd43b67dca092df810f9633808c1037eb74c4fde",
+      "title": "Exact linear-tangent conditioning proofs & crossover checks for d = 2, 3, 4, 5"
+    },
+    "C05": {
+      "data": {
+        "E1_at_3p83_ub": "0.65505259",
+        "E2_at_10_ub": "0.64865541",
+        "d4_C_env": "81/50",
+        "d5_C_env": "31/10",
+        "id": "C05",
+        "title": "Exact Sonine-Polya Bessel energy bounds (J_0, J_1, J_2) & d = 5 Cauchy-Schwarz trig envelope"
+      },
+      "sha256": "c98ac41a41f9fb1bb6f7ab903525c056f7f308cec19bb73b9f30cf84a20891a7",
+      "title": "Exact Sonine-Polya Bessel energy bounds (J_0, J_1, J_2) & d = 5 Cauchy-Schwarz trig envelope"
+    },
+    "C06": {
+      "data": {
+        "id": "C06",
+        "r0_bracket": [
+          "240/100",
+          "241/100"
+        ],
+        "r1_2_bracket": [
+          "314159265/100000000",
+          "314159266/100000000"
+        ],
+        "r1_bracket": [
+          "383/100",
+          "384/100"
+        ],
+        "r3_2_bracket": [
+          "449/100",
+          "450/100"
+        ],
+        "title": "Exact rational first-zero brackets for J_0, J_{1/2}, J_1, and J_{3/2}"
+      },
+      "sha256": "8889a77b5dd9000169a9de0e46fa3cc393563cf7314c166920012aa2dcd802e6",
+      "title": "Exact rational first-zero brackets for J_0, J_{1/2}, J_1, and J_{3/2}"
+    },
+    "C07": {
+      "data": {
+        "T0": "4.800000",
+        "T_end": "24",
+        "cells": [
+          480,
+          384
+        ],
+        "certified_lb": "0.531364",
+        "d": 2,
+        "delta": "1/2",
+        "id": "C07",
+        "inf_tail_ub": "0.007524",
+        "loss_low_ub": "0.033054",
+        "loss_mid_ub": "0.060177",
+        "p_gauss_lb": "0.632120",
+        "target_lb": "53/100",
+        "title": "Master Exact-Q Continuous Integral Certificate for d = 2 (Complex Steinhaus S^1, delta = 1/2)"
+      },
+      "sha256": "ee83d5fb09589f16a23d544d2fbb1db5b23938c07a95da046f34a5594d178e1c",
+      "title": "Master Exact-Q Continuous Integral Certificate for d = 2 (Complex Steinhaus S^1, delta = 1/2)"
+    },
+    "C08": {
+      "data": {
+        "T0": "6.280000",
+        "T_end": "16",
+        "cells": [
+          628,
+          195
+        ],
+        "certified_lb": "0.560830",
+        "d": 3,
+        "delta": "1/2",
+        "id": "C08",
+        "inf_tail_ub": "0.000911",
+        "loss_low_ub": "0.037491",
+        "loss_mid_ub": "0.009141",
+        "p_gauss_lb": "0.608374",
+        "target_lb": "14/25",
+        "title": "Master Exact-Q Continuous Integral Certificate for d = 3 (Bloch Sphere S^2, delta = 1/2)"
+      },
+      "sha256": "f8cee7a040caf13dcccf25f594e3e5702146f4c4fbcd62ffc5ec947c653b8dc6",
+      "title": "Master Exact-Q Continuous Integral Certificate for d = 3 (Bloch Sphere S^2, delta = 1/2)"
+    },
+    "C09": {
+      "data": {
+        "T0": "6.702500",
+        "T_end": "20",
+        "cells": [
+          671,
+          266
+        ],
+        "certified_lb": "0.524059",
+        "d": 4,
+        "delta": "4/7",
+        "id": "C09",
+        "inf_tail_ub": "0.000901",
+        "loss_low_ub": "0.053079",
+        "loss_mid_ub": "0.015954",
+        "p_gauss_lb": "0.593994",
+        "target_lb": "13/25",
+        "title": "Master Exact-Q Continuous Integral Certificate for d = 4 (Quaternionic Sphere S^3, delta = 4/7)"
+      },
+      "sha256": "c8194290c3efc9280a2d3708c9be7dcb70d8af1a1cf1641f186de9b9f3db94dc",
+      "title": "Master Exact-Q Continuous Integral Certificate for d = 4 (Quaternionic Sphere S^3, delta = 4/7)"
+    },
+    "C10": {
+      "data": {
+        "T0": "7.483333",
+        "T_end": "18",
+        "cells": [
+          749,
+          211
+        ],
+        "certified_lb": "0.509280",
+        "d": 5,
+        "delta": "3/5",
+        "id": "C10",
+        "inf_tail_ub": "0.003109",
+        "loss_low_ub": "0.061154",
+        "loss_mid_ub": "0.010575",
+        "p_gauss_lb": "0.584119",
+        "target_lb": "509/1000",
+        "title": "Master Exact-Q Continuous Integral Certificate for d = 5 (5D Sphere S^4, delta = 3/5)"
+      },
+      "sha256": "7b717ffd6ee2057143bf24588e7f1f47dac16c268b9088511eb24a5c0d77b6a2",
+      "title": "Master Exact-Q Continuous Integral Certificate for d = 5 (5D Sphere S^4, delta = 3/5)"
+    },
+    "C11": {
+      "data": {
+        "id": "C11",
+        "overlaps": {
+          "d=2": "1/2 <= 1/2",
+          "d=3": "1/sqrt(5) < 1/2 (196/980 < 245/980)",
+          "d=4": "2/sqrt(13) < 4/7 (196 < 208)",
+          "d=5": "3/5 <= 3/5"
+        },
+        "title": "Exact crossover overlap a_0(d) <= delta(d) closing all four dimensions d in {2, 3, 4, 5}"
+      },
+      "sha256": "27b620cdd64a42879d4f4227c83069b9cc963f4e9e9323e592b15444c221d3b7",
+      "title": "Exact crossover overlap a_0(d) <= delta(d) closing all four dimensions d in {2, 3, 4, 5}"
+    },
+    "C12": {
+      "data": {
+        "all_four_verified": true,
+        "e_ub": "2.71828182",
+        "id": "C12",
+        "title": "Exact Sonine-Polya monotonicity threshold C_env^{1/p}*e^{1/2} < r_{nu,1} for d = 2, 3, 4, 5"
+      },
+      "sha256": "d7ebd273afc46a8fa11efc20745fa8ca02d8fd783a41161e660604f1552b51bf",
+      "title": "Exact Sonine-Polya monotonicity threshold C_env^{1/p}*e^{1/2} < r_{nu,1} for d = 2, 3, 4, 5"
+    },
+    "C13": {
+      "data": {
+        "edgeworth_coeff_exact": "1/3",
+        "id": "C13",
+        "samples": [
+          {
+            "d": 2,
+            "mu3_eq3": "4/9",
+            "var_eq3": "2/3"
+          },
+          {
+            "d": 3,
+            "mu3_eq3": "16/81",
+            "var_eq3": "4/9"
+          },
+          {
+            "d": 4,
+            "mu3_eq3": "1/9",
+            "var_eq3": "1/3"
+          },
+          {
+            "d": 5,
+            "mu3_eq3": "16/225",
+            "var_eq3": "4/15"
+          }
+        ],
+        "title": "Exact all-d triangle skewness & Edgeworth constant 1/(3*sqrt(pi*d)) match"
+      },
+      "sha256": "e163cff88f56b97a4e87774c1c9ca1097623878591937cd4e4e2ff416e28692e",
+      "title": "Exact all-d triangle skewness & Edgeworth constant 1/(3*sqrt(pi*d)) match"
+    },
+    "C14": {
+      "data": {
+        "hits": 2,
+        "id": "C14",
+        "ratio": "1/4",
+        "title": "Exact deterministic-vector Tomaszewski counterexample (120-deg Mercedes frame: 2/8 = 1/4 < 1/2)",
+        "total": 8
+      },
+      "sha256": "a2685432c1394c5b9fb847e9ed55ad84d24f95fe3b2185ac8dc6d34f103965e8",
+      "title": "Exact deterministic-vector Tomaszewski counterexample (120-deg Mercedes frame: 2/8 = 1/4 < 1/2)"
+    },
+    "C15": {
+      "data": {
+        "id": "C15",
+        "points_verified": 20,
+        "title": "Universal n = 3 symmetry domination |h(-c)| > h(c) verified across 20 rational grid points"
+      },
+      "sha256": "33f400b28b63e3278c3f312120570ac816734ed4165563be7eb7f132e8beafe8",
+      "title": "Universal n = 3 symmetry domination |h(-c)| > h(c) verified across 20 rational grid points"
+    },
+    "C16": {
+      "data": {
+        "ast_div_nodes": 0,
+        "ast_pow_nodes": 0,
+        "float_calls": 0,
+        "float_literals": 0,
+        "id": "C16",
+        "limit_denominator_calls": 0,
+        "source_sha256": "0f19cc4ba8b4d23a7648730cf51cd018909b212d694ea8f373f2d6eae959f6c0",
+        "title": "AST Zero-Float Self-Audit"
+      },
+      "sha256": "bc501b5bdc6e1c45ff555256f3b295bc001a3d314ed8ed48983de6e26f98c835",
+      "title": "AST Zero-Float Self-Audit"
+    }
+  },
+  "total_certificates": 16,
+  "verifier": "verify_zero_float.py"
+}

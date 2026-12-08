@@ -1,0 +1,677 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=teal!60!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{openproblem}[theorem]{Open Problem}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Unif}{\operatorname{Unif}}
+
+\title{\textbf{The Spherical Tomaszewski Theorem in Dimensions 2, 3, 4, and 5}}
+\author{Llu{\'i}s Eriksson\thanks{Independent Research Laboratory, Sweden. Repository and verification artifacts: \url{https://github.com/lluiseriksson/spherical-tomaszewski-theorem}.}}
+\date{December 8, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $u_1,\dots,u_n$ be independent random vectors uniformly distributed on the Euclidean unit sphere $S^{d-1}\subset\R^d$, and let $a=(a_1,\dots,a_n)\in S^{n-1}$ be any unit weight vector. Extending Tomaszewski's 1986 conjecture (proved for $d=1$ Rademacher variables by Keller and Klein, \emph{Annals of Mathematics}, 2022) to isotropic spherical steps, we prove unconditionally that
+\[
+\P_d(a) \;:=\; \P\!\left(\left\|\sum_{i=1}^n a_i u_i\right\|_2 \le 1\right) \;\ge\; \frac{1}{2}
+\qquad \text{for all } n\ge 1,\;\; a\in S^{n-1},\;\; \text{and } d\in\{2,3,4,5\},
+\]
+with equality if and only if $|\supp(a)|=2$. This resolves the spherical Tomaszewski problem across all three associative normed division algebras---the complex Steinhaus circle $S^1$ ($d=2$), the three-dimensional sphere $S^2$ ($d=3$), and the quaternionic sphere $S^3$ ($d=4$)---together with $S^4$ ($d=5$).
+
+Our proof is completely self-contained and introduces a clean two-regime architecture whose crossover thresholds overlap strictly in all four dimensions. For large weights ($\max_i a_i \ge a_0(d)$), conditioning on the largest step reduces the global inequality to a single one-dimensional tangent bound $F_d(x)-\tfrac{1}{2}\ge \tilde{\lambda}_0\,h_{q_0}(x)$ with strict monotonicity in $q$, yielding elementary 1-to-4-line algebraic proofs at $a_0(2)=\tfrac{1}{2}$, $a_0(3)=\tfrac{1}{\sqrt{5}}$, $a_0(4)=\tfrac{2}{\sqrt{13}}$, and $a_0(5)=\tfrac{3}{5}$. For small weights ($\max_i a_i \le \delta(d)$), we combine Kluyver's radial Fourier--Bessel representation, a Hadamard-product extreme-point sandwich on $[0,r_{\nu,1}/\delta]$, and explicit Sonine--P{\'o}lya oscillator-energy and Cauchy--Schwarz tail envelopes on $[r_{\nu,1}/\delta,\infty)$, verified with zero-float exact-$\Q$ interval arithmetic to certify $\P_d(a)\ge 0.5313, 0.5608, 0.5240, 0.5092 > \tfrac{1}{2}$ at $\delta(d)=\tfrac{1}{2},\tfrac{1}{2},\tfrac{4}{7},\tfrac{3}{5}$. Alongside the main theorem, we establish three structural phenomena valid in every dimension $d\ge 1$: (i) a 3-line antithetic proof for $n=3$ in all dimensions; (ii) an exact $O(\varepsilon^2)$ curvature formula around $n=2$ extremizers whose coefficient $\kappa(d)=\frac{\Gamma(d/2)}{d\sqrt{\pi}\Gamma((d-1)/2)}$ peaks uniquely at $d=3$ ($\tfrac{1}{6}>\tfrac{1}{2\pi}$), disproving dimensional monotonicity at $d=2\to 3$; and (iii) an exact $d=3$ Rayleigh--Uniform identity yielding closed forms for $n=3,4,5$ together with a universal all-$d$ Edgeworth skewness law matching $\P(\chi^2_d\le d)$ and a 120-degree Mercedes-frame counterexample ($\P=\tfrac{1}{4}$) showing that isotropic symmetry is essential. All algebraic cores are formally checked in zero-import Lean~4.36.0 (43 constructive theorems, zero \texttt{sorry}, zero \texttt{Classical.choice}), complemented by 16 AST-audited exact-$\Q$ SHA-256 certificates and 103 adversarial tests.
+\end{abstract}
+
+\section{Introduction and Statement of Main Results}
+\label{sec:intro}
+
+In 1986, Tomaszewski~\cite{tomaszewski1986} posed the following deceptively elementary question in probability in Banach spaces: if $\varepsilon_1,\dots,\varepsilon_n$ are independent Rademacher random variables ($\P(\varepsilon_i=\pm 1)=\tfrac{1}{2}$) and $a=(a_1,\dots,a_n)\in S^{n-1}$ satisfies $\sum_{i=1}^n a_i^2 = 1$, must
+\[
+\P\!\left(\left|\sum_{i=1}^n a_i \varepsilon_i\right| \le 1\right) \;\ge\; \frac{1}{2}
+\]
+hold? Following landmark partial bounds by Holzman and Kleitman~\cite{holzman1992}, Bentkus and Dzindzalieta~\cite{bentkus2015}, and Dvo{\v{r}}{\'a}k and Klein~\cite{dvorak2022}, Keller and Klein~\cite{keller2022tomaszewski} resolved Tomaszewski's conjecture in full generality via a 60-page combination of Fourier analysis, fourth-moment comparison, and delicate discrete casework.
+
+A natural geometric generalization replaces one-dimensional Rademacher signs $\varepsilon_i\in S^0=\{-1,+1\}$ with independent uniform unit vectors $u_1,\dots,u_n \sim \Unif(S^{d-1})$ in $\R^d$ ($d\ge 2$). Defining the weighted spherical random flight
+\[
+Z_a \;:=\; \sum_{i=1}^n a_i u_i \;\in\; \R^d, \qquad a=(a_1,\dots,a_n)\in S^{n-1},
+\]
+we have $\E[\|Z_a\|_2^2]=\sum_{i=1}^n a_i^2 = 1$ in every dimension $d\ge 1$, and for $n=2$ with any nonzero $(a_1,a_2)\in S^1$,
+\[
+\|a_1 u_1 + a_2 u_2\|_2^2 \;=\; 1 + 2 a_1 a_2 \langle u_1, u_2\rangle \;\le\; 1
+\quad\Longleftrightarrow\quad
+\langle u_1, u_2\rangle \;\le\; 0,
+\]
+which holds with probability \emph{identically} $\tfrac{1}{2}$ by antipodal symmetry $u_2\mapsto -u_2$. Does the $n=2$ value $\tfrac{1}{2}$ remain the global infimum across all $n\ge 1$ and all $a\in S^{n-1}$?
+
+Note immediately that the \emph{deterministic-vector} analogue---fixing deterministic unit vectors $v_1,\dots,v_n\in S^{d-1}$ and taking random Rademacher signs $\varepsilon_i$---fails drastically: for the 120-degree Mercedes frame $v_1=(1,0)$, $v_2=(-\tfrac{1}{2},\tfrac{\sqrt{3}}{2})$, $v_3=(-\tfrac{1}{2},-\tfrac{\sqrt{3}}{2})$ in $\R^2$ with equal weights $a_i=\tfrac{1}{\sqrt{3}}$, only $2$ of the $8$ sign choices satisfy $\|\sum \varepsilon_i a_i v_i\|_2 \le 1$, yielding probability $\tfrac{1}{4}<\tfrac{1}{2}$ (Proposition~\ref{prop:mercedes}). Thus full rotational isotropy $u_i\sim\Unif(S^{d-1})$ is indispensable. For $d=2$, $u_i=e^{i\theta_i}$ are complex Steinhaus random variables, central to harmonic analysis and sharp Khintchine inequalities~\cite{haagerup1981,sawa1985,konig2014steinhaus}; for $d=3$, $Z_a$ is Lord Rayleigh's classical three-dimensional random flight~\cite{kluyver1906,rayleigh1919,borwein2011short}; for $d=4$, $u_i\in S^3\cong\mathrm{SU}(2)$ are unit quaternions.
+
+In this paper we resolve the spherical Tomaszewski problem unconditionally in all four dimensions $d\in\{2,3,4,5\}$, characterize all extremizers, and uncover several surprising geometric and dimensional features across all $d\ge 1$.
+
+\subsection{Main Theorems}
+
+Throughout, for $d\ge 1$ and $a\in S^{n-1}$ (without loss of generality $a_1\ge a_2\ge\dots\ge a_n\ge 0$), let
+\[
+\P_d(a) \;:=\; \P\!\left(\left\|\sum_{i=1}^n a_i u_i\right\|_2 \le 1\right), \qquad u_1,\dots,u_n \stackrel{\text{i.i.d.}}{\sim} \Unif(S^{d-1}).
+\]
+Let $F_d(x):=\P(u_{1,1}\le x)$ ($x\in[-1,1]$) denote the cumulative distribution function of the first coordinate of $u\sim\Unif(S^{d-1})$, with symmetric density $f_d(x)=c_d(1-x^2)^{(d-3)/2}$ where $c_d=\frac{\Gamma(d/2)}{\sqrt{\pi}\,\Gamma((d-1)/2)}$.
+
+\begin{theorem}[Universal All-$d$ Symmetry, the $d=3$ Curvature Peak, and Rayleigh--Uniform Identities]
+\label{thm:universal}
+The spherical Tomaszewski functional $\P_d(a)$ exhibits the following dimension-general structural properties:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+\item \textbf{Universal $n=3$ Theorem (all $d\ge 1$).} For every dimension $d\ge 1$ and every $a=(a_1,a_2,a_3)\in S^2$ with $a_1,a_2,a_3\ge 0$, $\P_d(a_1,a_2,a_3)\ge \tfrac{1}{2}$. Moreover, if $d\ge 2$ and $a_1 a_2 a_3 > 0$, then $\P_d(a_1,a_2,a_3) > \tfrac{1}{2}$ strictly.
+\item \textbf{Exact $O(\varepsilon^2)$ Curvature Peak at $d=3$ and Failure of $d$-Monotonicity.} For every $d\ge 2$ and every $n=2$ extremal point $(c,s,0)\in S^2$ with $c,s>0$, as $\varepsilon\to 0^+$,
+\begin{equation}
+\label{eq:curvature}
+\P_d\!\left(\sqrt{1-\varepsilon^2}\,c,\,\sqrt{1-\varepsilon^2}\,s,\,\varepsilon\right)
+\;=\; \frac{1}{2} + \frac{\kappa(d)}{c s}\,\varepsilon^2 + O(\varepsilon^3),
+\qquad
+\kappa(d) \;:=\; \frac{\Gamma(d/2)}{d\sqrt{\pi}\,\Gamma((d-1)/2)}.
+\end{equation}
+In particular, every $n=2$ point is a strict local minimizer of $\P_d$ in every dimension $d\ge 2$, and the curvature $\kappa(d)$ peaks \emph{uniquely} at $d=3$:
+\begin{align*}
+\kappa(2)=\kappa(4)&=\frac{1}{2\pi}\approx 0.159155
+\;<\; \kappa(3)=\frac{1}{6}\approx 0.166667,\\
+\kappa(3) &> \kappa(4) > \kappa(5)=\frac{3}{20} > \kappa(6)=\frac{4}{9\pi} > \cdots \searrow 0.
+\end{align*}
+Consequently, $d\mapsto\P_d(a)$ is \emph{not} monotone in $d$: for $a\propto(0.9365,0.3418,0.0785)$, $\P_2(a)=0.503060 < \P_3(a)=0.503209 > \P_4(a)=0.503019 > \P_5(a)=0.502813$.
+\item \textbf{Exact $d=3$ Rayleigh--Uniform Identity and All-$d$ Edgeworth Skewness.} For $d=3$ and any $a\in S^{n-1}$ with $n\ge 2$, letting $S=\sum_{i=1}^n a_i U_i$ with $U_1,\dots,U_n\stackrel{\mathrm{i.i.d.}}{\sim}\Unif[-1,1]$ and density $f_S$,
+\begin{equation}
+\label{eq:rayleigh_uniform}
+\P_3(a) \;=\; \P(|S|\le 1) - 2 f_S(1).
+\end{equation}
+For equal weights $a_i=1/\sqrt{n}$, this evaluates in closed form to $\P_3=\tfrac{1}{2}$ ($n=2$), $1-\tfrac{\sqrt{3}}{4}\approx 0.566987$ ($n=3$), $\tfrac{7}{12}\approx 0.583333$ ($n=4$), and $-\tfrac{53}{24}+\tfrac{5}{4}\sqrt{5}\approx 0.586752$ ($n=5$). In every dimension $d\ge 1$, the exact third central moment $\E[(\|Z_a\|_2^2-1)^3]=\frac{48}{d^2}\,e_3(a^2) > 0$ (for $|\supp(a)|\ge 3$) yields the high-dimensional Edgeworth expansion
+\begin{equation}
+\label{eq:edgeworth}
+\P_d(a) \;=\; \frac{1}{2} + \frac{2\,e_3(a^2)}{\sqrt{\pi d}\,(2\,e_2(a^2))^{3/2}} + O(d^{-3/2}),
+\end{equation}
+which for equal weights converges as $n\to\infty$ to the classical chi-squared median law $\P(\chi^2_d\le d)=\tfrac{1}{2}+\tfrac{1}{3\sqrt{\pi d}}+O(d^{-3/2})$~\cite{choi1994median}.
+\end{enumerate}
+\end{theorem}
+
+To close all $n\ge 1$ unconditionally, we split the simplex $S^{n-1}$ according to the largest weight $a_{\max}:=\max_i a_i$.
+
+\begin{theorem}[Linear-Tangent Conditioning for Large Weights]
+\label{thm:large}
+For each $d\in\{2,3,4,5\}$, let $(q_0,\tilde{\lambda}_0,a_0(d))$ be given by
+\begin{center}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$d$ & Sphere & $q_0$ & $\tilde{\lambda}_0$ & $a_0(d) = q_0/\sqrt{1+q_0^2}$ \\
+\midrule
+$2$ & $S^1$ ($\C$) & $1/\sqrt{3}$ & $1/\pi$ & $1/2 = 0.500000$ \\
+$3$ & $S^2$ ($\R^3$) & $1/2$ & $1/2$ & $1/\sqrt{5} \approx 0.447214$ \\
+$4$ & $S^3$ ($\mathbb{H}$) & $2/3$ & $2/\pi$ & $2/\sqrt{13} \approx 0.554700$ \\
+$5$ & $S^4$ ($\R^5$) & $3/4$ & $3/4$ & $3/5 = 0.600000$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Then for every $n\ge 2$ and every $a\in S^{n-1}$ satisfying $\max_i a_i \ge a_0(d)$, we have $\P_d(a)\ge \tfrac{1}{2}$, with strict inequality whenever $|\supp(a)|\ge 3$.
+\end{theorem}
+
+\begin{theorem}[Hadamard--Ball Fourier--Bessel and Sonine--P{\'o}lya Bound for Small Weights]
+\label{thm:small}
+For each $d\in\{2,3,4,5\}$, define the small-weight cutoff
+\[
+\delta(2)=\frac{1}{2}, \qquad \delta(3)=\frac{1}{2}, \qquad \delta(4)=\frac{4}{7}\approx 0.571429, \qquad \delta(5)=\frac{3}{5}=0.600000.
+\]
+Then for every $n\ge 1$ and every $a\in S^{n-1}$ satisfying $\max_i a_i \le \delta(d)$, the probability $\P_d(a)$ satisfies the uniform, $n$-independent certified lower bounds:
+\begin{align*}
+\P_2(a)&\ge 0.531364 > \frac{1}{2}, &
+\P_3(a)&\ge 0.560830 > \frac{1}{2},\\
+\P_4(a)&\ge 0.524059 > \frac{1}{2}, &
+\P_5(a)&\ge 0.509280 > \frac{1}{2}.
+\end{align*}
+\end{theorem}
+
+Comparing the thresholds of Theorems~\ref{thm:large} and~\ref{thm:small}, we observe the complete overlap $a_0(d)\le\delta(d)$ in all four dimensions:
+\[
+d=2:\; \frac{1}{2}\le\frac{1}{2}, \qquad
+d=3:\; \frac{1}{\sqrt{5}}<\frac{1}{2}, \qquad
+d=4:\; \frac{2}{\sqrt{13}}<\frac{4}{7}, \qquad
+d=5:\; \frac{3}{5}\le\frac{3}{5}.
+\]
+Combining Theorems~\ref{thm:large} and~\ref{thm:small} immediately yields our main result.
+
+\begin{theorem}[Spherical Tomaszewski Theorem in Dimensions 2, 3, 4, and 5]
+\label{thm:main}
+For every dimension $d\in\{2,3,4,5\}$, every integer $n\ge 1$, and every unit vector $a=(a_1,\dots,a_n)\in S^{n-1}$,
+\[
+\P\!\left(\left\|\sum_{i=1}^n a_i u_i\right\|_2 \le 1\right) \;\ge\; \frac{1}{2},
+\]
+where $u_1,\dots,u_n\stackrel{\mathrm{i.i.d.}}{\sim}\Unif(S^{d-1})$. Equality holds if and only if $|\supp(a)|=2$.
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{Master regime crossover and AST-pure exact-$\Q$ continuous integral budget (\texttt{C07--C10}) closing $d\in\{2,3,4,5\}$. Every numerical entry is certified by exact rational interval arithmetic with zero floating-point operations.}
+\label{tab:master}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}ccccccccc@{}}
+\toprule
+$d$ & $a_0^\sharp(d)$ & $a_0(d)$ & $\delta(d)$ & $T_0=r_{\nu,1}^{\mathrm{lo}}/\delta$ & $\P(\chi^2_d\le d)$ & $\mathcal{L}_{\mathrm{low}}+\mathcal{L}_{\mathrm{mid}}+\mathcal{L}_{\infty}$ & Certified LB & Cert. \\
+\midrule
+$2$ & $0.423199$ & $1/2=0.500000$ & $1/2=0.500000$ & $4.800000$ & $\ge 0.632120$ & $\le 0.100755$ & $\mathbf{0.531364}$ & \texttt{C07} \\
+$3$ & $0.447214$ & $1/\sqrt{5}\approx 0.447214$ & $1/2=0.500000$ & $6.280000$ & $\ge 0.608374$ & $\le 0.047543$ & $\mathbf{0.560830}$ & \texttt{C08} \\
+$4$ & $0.537029$ & $2/\sqrt{13}\approx 0.554700$ & $4/7\approx 0.571429$ & $6.702500$ & $\ge 0.593994$ & $\le 0.069934$ & $\mathbf{0.524059}$ & \texttt{C09} \\
+$5$ & $0.600000$ & $3/5=0.600000$ & $3/5=0.600000$ & $7.483333$ & $\ge 0.584119$ & $\le 0.074838$ & $\mathbf{0.509280}$ & \texttt{C10} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_crossover_curvature.png}
+\caption{(a) Regime crossover between the linear-tangent threshold $a_0^\sharp(d)$ (Theorem~\ref{thm:large}) and the Hadamard--Ball radial Fourier--Bessel reach $\delta_{\max}(d)$ (Theorem~\ref{thm:small}): complete overlap closes $d\in\{2,3,4,5\}$ unconditionally, with certified rational/algebraic intervals $[a_0(d),\delta(d)]$ shown as thick green bars; a narrow linear-tangent gap opens at $d=6$. (b) Exact $O(\varepsilon^2)$ curvature $\kappa(d)$ around $n=2$ extremizers (Theorem~\ref{thm:universal}(b)), peaking uniquely at $d=3$ ($\kappa(3)=1/6 > \kappa(2)=\kappa(4)=1/(2\pi)$).}
+\label{fig:crossover}
+\end{figure}
+
+Table~\ref{tab:master} and Figure~\ref{fig:crossover} summarize the exact crossover geometry and the unique $d=3$ curvature peak. Notice why $d\in\{2,3,4,5\}$ forms the exact natural domain of the linear-tangent + Hadamard--Ball architecture: the sharp linear-tangent threshold $a_0^\sharp(d)$ increases with $d$ (reaching $a_0^\sharp(5)=0.600000$ and $a_0^\sharp(6)\approx 0.647129$), whereas the Hadamard--Ball reach $\delta_{\max}(d)$ peaks at $d=3$ and decreases slowly to $\delta_{\max}(5)\approx 0.631$ and $\delta_{\max}(6)\approx 0.605$, creating a first gap precisely at $d=6$ (Section~\ref{sec:provenance}).
+
+\section{Universal Symmetry, the \texorpdfstring{$d=3$}{d=3} Curvature Peak, and Rayleigh--Uniform Identities}
+\label{sec:universal}
+
+We prove the three parts of Theorem~\ref{thm:universal} together with the deterministic-vector counterexample.
+
+\subsection{Proof of Theorem~\ref{thm:universal}(a): Universal 3-Line \texorpdfstring{$n=3$}{n=3} Theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:universal}(a)]
+If any $a_i=0$, then $|\supp(a)|\le 2$ and $\P_d(a)\in\{\tfrac{1}{2},1\}$. Assume now $a_1,a_2,a_3>0$ with $a_1^2+a_2^2+a_3^2=1$. Set $R:=a_1 u_1 + a_2 u_2$ and $C:=\langle u_1,u_2\rangle\in[-1,1]$. By rotational invariance, $C$ has the symmetric law $C\stackrel{d}{=}-C$, and $\|R\|_2^2 = a_1^2+a_2^2+2a_1 a_2 C = 1-a_3^2 + 2a_1 a_2 C$. Conditioning on $(u_1,u_2)$, the event $\|R+a_3 u_3\|_2^2 \le 1$ is equivalent to
+\[
+2 a_3 \langle R, u_3\rangle \;\le\; -2 a_1 a_2 C.
+\]
+When $\|R\|_2>0$ (which holds with probability $1$ for $d\ge 2$, and whenever $C>-1$ or $a_1\ne a_2$ for $d=1$), rotational invariance of $u_3$ implies $\langle R/\|R\|_2, u_3\rangle \stackrel{d}{=} u_{3,1}$, so
+\[
+\P\!\left(\|R+a_3 u_3\|_2 \le 1 \,\middle|\, C=c\right) \;=\; F_d(-h(c)),
+\qquad
+h(c) \;:=\; \frac{a_1 a_2 c}{a_3\sqrt{a_1^2+a_2^2+2 a_1 a_2 c}}.
+\]
+(If $d=1$, $a_1=a_2$, and $C=-1$, then $R=0$ and $\|a_3 u_3\|_2=a_3<1$, giving conditional probability $1=F_1(+\infty)$.) Pairing $c>0$ with $-c<0$ via the symmetry $C\stackrel{d}{=}-C$ and $F_d(-x)=1-F_d(x)$ (valid for every continuous $F_d$, and with $F_1(-x)\ge 1-F_1(x)$ for $d=1$ since $F_1(x)=\P(\varepsilon_1\le x)$ is right-continuous) gives
+\begin{equation}
+\label{eq:n3_antithetic}
+\begin{aligned}
+\P_d(a_1,a_2,a_3)
+&\;=\; \frac{1}{2}\,\E\!\left[F_d(-h(C))+F_d(-h(-C))\,\middle|\,C\ge 0\right]\\
+&\;\ge\; \frac{1}{2} + \frac{1}{2}\,\E\!\left[F_d(|h(-C)|) - F_d(h(C))\,\middle|\, C>0\right]\P(C>0).
+\end{aligned}
+\end{equation}
+For every $c\in(0,1]$, since $a_1 a_2 c > 0$, we have $0\le a_1^2+a_2^2-2a_1 a_2 c < a_1^2+a_2^2+2a_1 a_2 c$, hence
+\[
+|h(-c)| \;=\; \frac{a_1 a_2 c}{a_3\sqrt{a_1^2+a_2^2-2 a_1 a_2 c}}
+\;>\; \frac{a_1 a_2 c}{a_3\sqrt{a_1^2+a_2^2+2 a_1 a_2 c}} \;=\; h(c) \;>\; 0
+\]
+(formalized in Lean~4 as \texttt{thm\_01\_n3\_denom\_ordering}--\texttt{thm\_04\_n3\_antithetic\_pairing}). Since $F_d$ is non-decreasing, $F_d(|h(-c)|)\ge F_d(h(c))$ pointwise, giving $\P_d(a_1,a_2,a_3)\ge\tfrac{1}{2}$. For $d\ge 2$, $F_d$ is strictly increasing on $[-1,1]$, and for sufficiently small $c>0$ we have $0<h(c)<|h(-c)|<1$, so the expectation in~\eqref{eq:n3_antithetic} is strictly positive.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:universal}(b): Exact \texorpdfstring{$O(\varepsilon^2)$}{O(eps-squared)} Curvature Peak at \texorpdfstring{$d=3$}{d=3}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:universal}(b)]
+Fix $d\ge 2$, $c,s>0$ with $c^2+s^2=1$, and set $a_1=\sqrt{1-\varepsilon^2}\,c$, $a_2=\sqrt{1-\varepsilon^2}\,s$, $a_3=\varepsilon$ with $\varepsilon>0$ small. By~\eqref{eq:n3_antithetic}, letting $g_d(x):=F_d(x)-\tfrac{1}{2}$ (which is odd, smooth on $(-1,1)$, and equals $\tfrac{1}{2}$ for $x\ge 1$),
+\[
+\P_d(a) - \frac{1}{2} \;=\; \int_0^1 \Bigl(F_d(|h(-t)|) - F_d(h(t))\Bigr)\, f_d(t)\,dt,
+\]
+where
+\[
+h(t) \;=\; \frac{(1-\varepsilon^2) c s\, t}{\varepsilon\sqrt{(1-\varepsilon^2)(1+2 c s\, t)}} \;=\; \frac{\sqrt{1-\varepsilon^2}\,c s\, t}{\varepsilon\sqrt{1+2 c s\, t}},
+\qquad
+|h(-t)| \;=\; \frac{\sqrt{1-\varepsilon^2}\,c s\, t}{\varepsilon\sqrt{1-2 c s\, t}}.
+\]
+The difference $F_d(|h(-t)|)-F_d(h(t))$ vanishes identically once $h(t)\ge 1$. To evaluate the integral cleanly for all $d\ge 2$ without boundary-layer singularities at $u=1$ (crucial for $d=2$, where $f_2(u)=\frac{1}{\pi\sqrt{1-u^2}}$ diverges at $u=1$), invert $h(t)=v$ and $|h(-t)|=v$ on $v\in[0,1]$. Solving $\frac{(1-\varepsilon^2)c^2 s^2 t^2}{\varepsilon^2(1\pm 2 c s t)} = v^2$ gives the quadratic $(1-\varepsilon^2)(c s t)^2 \mp 2\varepsilon^2 v^2 (c s t) - \varepsilon^2 v^2 = 0$, whose unique positive roots are
+\[
+c s\, t_+(v) \;=\; \frac{\varepsilon^2 v^2 + \varepsilon v\sqrt{1-\varepsilon^2+\varepsilon^2 v^2}}{1-\varepsilon^2},
+\qquad
+c s\, t_-(v) \;=\; \frac{-\varepsilon^2 v^2 + \varepsilon v\sqrt{1-\varepsilon^2+\varepsilon^2 v^2}}{1-\varepsilon^2}.
+\]
+Their difference simplifies identically for every $v\in[0,1]$:
+\[
+t_+(v) - t_-(v) \;=\; \frac{2\varepsilon^2 v^2}{c s(1-\varepsilon^2)}.
+\]
+Applying Fubini's theorem to $F_d(|h(-t)|)-F_d(h(t)) = \int_0^1 \mathbf{1}_{t_-(v)\le t \le t_+(v)}\, f_d(v)\,dv$ gives the exact identity valid for all $d\ge 2$ and $\varepsilon\in(0,1)$:
+\begin{equation}
+\label{eq:fubini_exact}
+\P_d(a) - \frac{1}{2}
+\;=\; \int_0^1 \left(\int_{t_-(v)}^{t_+(v)} f_d(t)\,dt\right) f_d(v)\,dv.
+\end{equation}
+Since $0\le t_-(v) < t_+(v) = O(\varepsilon)$ uniformly on $v\in[0,1]$ and $f_d(t)=c_d + O(t^2) = c_d + O(\varepsilon^2)$ near $t=0$, substituting $t_+(v)-t_-(v) = \frac{2\varepsilon^2 v^2}{c s}(1+O(\varepsilon^2))$ directly into~\eqref{eq:fubini_exact} yields
+\[
+\P_d(a) - \frac{1}{2}
+\;=\; \frac{2\varepsilon^2 c_d}{c s}\left(\int_0^1 v^2 f_d(v)\,dv\right) + O(\varepsilon^4)
+\;=\; \frac{c_d}{d\, c s}\,\varepsilon^2 + O(\varepsilon^4),
+\]
+because $\int_0^1 v^2 f_d(v)\,dv = \tfrac{1}{2}\E[u_{1,1}^2] = \frac{1}{2d}$. Thus $\kappa(d)=\frac{c_d}{d}=\frac{\Gamma(d/2)}{d\sqrt{\pi}\Gamma((d-1)/2)}$, with an even sharper $O(\varepsilon^4)$ remainder.
+
+Finally, by the Gamma functional equation $\Gamma(z+1)=z\Gamma(z)$,
+\[
+\frac{\kappa(d+2)}{\kappa(d)} \;=\; \frac{d}{d+2}\cdot\frac{d/2}{(d-1)/2} \;=\; \frac{d^2}{(d+2)(d-1)} \;=\; \frac{d^2}{d^2+d-2} \;<\; 1 \qquad (\forall\, d\ge 3),
+\]
+formalized in Lean~4 as \texttt{thm\_09\_kappa\_chain\_strict\_decrease}. Direct evaluation gives $\kappa(2)=\kappa(4)=\frac{1}{2\pi}$, $\kappa(3)=\frac{1}{6}$, $\kappa(5)=\frac{3}{20}$, and $\kappa(6)=\frac{4}{9\pi}$, satisfying $\kappa(3)>\kappa(2)=\kappa(4)>\kappa(5)>\kappa(6)$ (Lean~4 \texttt{thm\_05}--\texttt{thm\_10} and exact-$\Q$ certificate \texttt{C02}). Since $\kappa(3)>\kappa(2)$, for sufficiently small $\varepsilon>0$ we must have $\P_3 > \P_2$, disproving dimensional monotonicity; the explicit normalized witness $a\propto(0.9365,0.3418,0.0785)$ verifies $\P_2=0.503060 < \P_3=0.503209 > \P_4=0.503019 > \P_5=0.502813$ directly.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:universal}(c): \texorpdfstring{$d=3$}{d=3} Rayleigh--Uniform Identity, Edgeworth Law, and Mercedes Frame}
+
+\begin{proof}[Proof of Theorem~\ref{thm:universal}(c)]
+For $d=3$, by Archimedes's hat-box theorem, the first coordinate $u_{i,1}$ of $u_i\sim\Unif(S^2)$ is distributed as $U_i\sim\Unif[-1,1]$. Let $R:=\|Z_a\|_2$ be the radial norm of $Z_a=\sum_{i=1}^n a_i u_i\in\R^3$, and let $S:=Z_{a,1}=\sum_{i=1}^n a_i U_i$. Because $Z_a$ is rotationally invariant in $\R^3$, conditional on $R=r$, $S\sim\Unif[-r,r]$, so the symmetric density $f_S(x)$ of $S$ satisfies the classical Rayleigh--Abel relation
+\[
+f_S(x) \;=\; \int_{|x|}^\infty \frac{1}{2r}\,d\mu_R(r) \qquad (x>0),
+\]
+where $\mu_R$ is the law of $R$. Integrating $2f_S(x)$ over $x\in[0,1]$ by Fubini's theorem gives
+\begin{align*}
+\P(|S|\le 1) \;=\; \int_0^1 2 f_S(x)\,dx
+&\;=\; \int_0^\infty \frac{\min(1,r)}{r}\,d\mu_R(r)\\
+&\;=\; \P(R\le 1) + \int_1^\infty \frac{1}{r}\,d\mu_R(r) \;=\; \P_3(a) + 2 f_S(1),
+\end{align*}
+proving~\eqref{eq:rayleigh_uniform}. For equal weights $a_i=1/\sqrt{n}$, let $T_n:=\sum_{i=1}^n U_i$ so $S=T_n/\sqrt{n}$ and $\P_3(a)=2F_{T_n}(\sqrt{n})-1 - 2\sqrt{n}\,f_{T_n}(\sqrt{n})$. By the classical Irwin--Hall / B-spline formula for sums of i.i.d.\ $\Unif[-1,1]$ variables,
+\begin{align*}
+F_{T_n}(x) &\;=\; \frac{1}{2^n n!}\sum_{k=0}^n (-1)^k\binom{n}{k}\bigl(x + n - 2k\bigr)_+^n,\\
+f_{T_n}(x) &\;=\; \frac{1}{2^n (n-1)!}\sum_{k=0}^n (-1)^k\binom{n}{k}\bigl(x + n - 2k\bigr)_+^{n-1}.
+\end{align*}
+Evaluating at $x=\sqrt{n}$ yields:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item $n=2$: $\P_3=\tfrac{1}{2}$.
+\item $n=3$: $x=\sqrt{3}\in(1,3)$, so $k\in\{0,1,2\}$ contribute, yielding $2F_{T_3}(\sqrt{3})-1-2\sqrt{3}f_{T_3}(\sqrt{3}) = 1 - \frac{\sqrt{3}}{4}\approx 0.56698729$ (\texttt{C03}, Lean \texttt{thm\_14}).
+\item $n=4$: $x=2$, $k\in\{0,1,2\}$ contribute, giving $F_{T_4}(2)=\frac{6^4-4\cdot 4^4+6\cdot 2^4}{16\cdot 24}=\frac{23}{24}$, $f_{T_4}(2)=\frac{6^3-4\cdot 4^3+6\cdot 2^3}{16\cdot 6}=\frac{1}{12}$, hence $\P_3 = \bigl(2\cdot\tfrac{23}{24}-1\bigr) - 4\cdot\tfrac{1}{12} = \tfrac{7}{12}$ (\texttt{C03}, Lean \texttt{thm\_11}--\texttt{thm\_13}).
+\item $n=5$: $x=\sqrt{5}\in(2,3)$, $k\in\{0,1,2,3\}$ contribute, giving the exact $\Q(\sqrt{5})$ closed form $\P_3 = -\frac{53}{24}+\frac{5}{4}\sqrt{5}\approx 0.58675163$ (\texttt{C03}, Lean \texttt{thm\_15}--\texttt{thm\_15b}).
+\end{itemize}
+
+For general $d\ge 1$, expand $Y:=\|Z_a\|_2^2 - 1 = 2\sum_{i<j} a_i a_j \langle u_i, u_j\rangle$. By rotational isotropy, $\E[\langle u_i,u_j\rangle]=0$, $\E[\langle u_i,u_j\rangle^2]=\frac{1}{d}$, and for any triple $i<j<k$,
+\[
+\E\!\left[\langle u_i,u_j\rangle\langle u_j,u_k\rangle\langle u_k,u_i\rangle\right]
+\;=\; \frac{1}{d}\,\E\!\left[\langle u_i, u_k\rangle^2\right] \;=\; \frac{1}{d^2},
+\]
+while all non-triangle triples vanish by odd symmetry $u_\ell\mapsto -u_\ell$. Hence
+\[
+\operatorname{Var}(Y) \;=\; \frac{4}{d}\,e_2(a^2),
+\qquad
+\E[Y^3] \;=\; 8\cdot 6\sum_{i<j<k} a_i^2 a_j^2 a_k^2\,\frac{1}{d^2} \;=\; \frac{48}{d^2}\,e_3(a^2),
+\]
+where $e_k(a^2)$ is the $k$-th elementary symmetric polynomial in $(a_1^2,\dots,a_n^2)$. The standardized skewness is
+\[
+\gamma_1(Y) \;=\; \frac{\E[Y^3]}{\operatorname{Var}(Y)^{3/2}} \;=\; \frac{48\,e_3(a^2)/d^2}{8\,e_2(a^2)^{3/2}/d^{3/2}} \;=\; \frac{6\,e_3(a^2)}{\sqrt{d}\,e_2(a^2)^{3/2}} \;=\; \frac{12\sqrt{2}\,e_3(a^2)}{\sqrt{d}\,(2 e_2(a^2))^{3/2}}.
+\]
+By the one-term Edgeworth expansion $\P(Y\le 0)=\tfrac{1}{2}+\frac{\gamma_1(Y)}{6\sqrt{2\pi}}+O(d^{-3/2})$ for fixed $a$ as $d\to\infty$, we obtain~\eqref{eq:edgeworth}. For equal weights $a_i^2=1/n$, $e_2(a^2)=\frac{n-1}{2n}\to\frac{1}{2}$ and $e_3(a^2)=\frac{(n-1)(n-2)}{6n^2}\to\frac{1}{6}$, so the leading correction converges to $\frac{2\cdot(1/6)}{\sqrt{\pi d}\cdot 1^{3/2}} = \frac{1}{3\sqrt{\pi d}}$, matching $\P(\chi^2_d\le d)$ identically (\texttt{C13}, Lean \texttt{thm\_16}).
+\end{proof}
+
+\begin{proposition}[Failure of Deterministic-Vector Tomaszewski]
+\label{prop:mercedes}
+Let $v_1=(1,0)$, $v_2=(-\tfrac{1}{2},\tfrac{\sqrt{3}}{2})$, $v_3=(-\tfrac{1}{2},-\tfrac{\sqrt{3}}{2})\in S^1$ be the 120-degree Mercedes frame in $\R^2$, and $a=(\tfrac{1}{\sqrt{3}},\tfrac{1}{\sqrt{3}},\tfrac{1}{\sqrt{3}})\in S^2$. For i.i.d.\ Rademacher signs $\varepsilon_1,\varepsilon_2,\varepsilon_3\in\{\pm 1\}$,
+\[
+\P\!\left(\left\|\sum_{i=1}^3 \varepsilon_i a_i v_i\right\|_2 \le 1\right) \;=\; \frac{2}{8} \;=\; \frac{1}{4} \;<\; \frac{1}{2}.
+\]
+\end{proposition}
+\begin{proof}
+Since $v_1+v_2+v_3=0$, the two aligned sign vectors $\varepsilon=\pm(1,1,1)$ give $\|\sum \varepsilon_i a_i v_i\|_2^2=0\le 1$. Each of the remaining $6$ sign vectors flips one vector relative to the other two, giving e.g.\ $v_1+v_2-v_3 = -2v_3$ with squared norm $\tfrac{1}{3}\|{-2v_3}\|_2^2 = \tfrac{4}{3} > 1$ (\texttt{C14}, Lean \texttt{thm\_17}).
+\end{proof}
+
+\section{Linear-Tangent Conditioning for Large Weights (Proof of Theorem~\ref{thm:large})}
+\label{sec:large}
+
+Fix $d\ge 2$ and $a=(a_1,\dots,a_n)\in S^{n-1}$ with $a_n = \max_i a_i \in (0,1)$ and $n\ge 2$ (if $a_n=1$, then $\P_d(a)=1$). Set $s:=1-a_n^2 = \sum_{i=1}^{n-1} a_i^2 > 0$, $q:=\frac{a_n}{\sqrt{s}}>0$, and let $R:=\sum_{i=1}^{n-1} a_i u_i$ be the residual random flight independent of $u_n$. Then $\E[\|R\|_2^2]=s$.
+
+\begin{lemma}[1D Master Reduction and Strict $q$-Monotonicity]
+\label{lem:linear_tangent}
+Conditioning on $Y:=\|R\|_2^2$, we have $\P_d(a)=\E[\Psi_d(Y)]$, where
+\[
+\Psi_d(y) \;:=\; F_d\!\left(\frac{s - y}{2 a_n \sqrt{y}}\right) \qquad (y>0), \qquad \Psi_d(0):=1.
+\]
+For any slope parameter $\tilde{\lambda}\in(0, q]$, define the tangent line at $y=s$:
+\[
+L_d(y) \;:=\; \frac{1}{2} - \lambda(y - s), \qquad \lambda \;:=\; \frac{\tilde{\lambda}}{2 a_n\sqrt{s}}.
+\]
+Then $\Psi_d(y)\ge L_d(y)$ holds for all $y\ge 0$ if and only if
+\begin{equation}
+\label{eq:master_1d}
+F_d(x) - \frac{1}{2} \;\ge\; \tilde{\lambda}\, h_q(x) \qquad \forall\, x\in[-1,1],
+\qquad\text{where}\qquad
+h_q(x) \;:=\; x\sqrt{1+q^2 x^2} - q x^2.
+\end{equation}
+Furthermore, $\frac{\partial h_q(x)}{\partial q} < 0$ strictly for every $x\in[-1,1]\setminus\{0\}$ and $q>0$. Consequently, if~\eqref{eq:master_1d} holds for a single pair $(q_0,\tilde{\lambda}_0)$ with $0<\tilde{\lambda}_0\le q_0$, then $\P_d(a)\ge\tfrac{1}{2}$ holds for every $n\ge 2$ and every $a\in S^{n-1}$ with $\max_i a_i \ge a_0 := \frac{q_0}{\sqrt{1+q_0^2}}$. If in addition~\eqref{eq:master_1d} is strict on $[-1,1]\setminus\{0\}$ and $|\supp(a)|\ge 3$, then $\P_d(a)>\tfrac{1}{2}$ strictly.
+\end{lemma}
+
+\begin{proof}
+Since $\|R+a_n u_n\|_2^2 = Y + a_n^2 + 2a_n\sqrt{Y}\langle R/\|R\|_2, u_n\rangle$, rotational invariance of $u_n$ gives $\P(\|R+a_n u_n\|_2\le 1\mid Y=y) = F_d\!\left(\frac{s-y}{2a_n\sqrt{y}}\right)=\Psi_d(y)$.
+
+Observe the three intervals of $y\ge 0$:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item For $y\ge (1+a_n)^2$: $\frac{s-y}{2a_n\sqrt{y}}\le -1$, so $\Psi_d(y)=0$. At the endpoint $y=(1+a_n)^2$, we have $x=\frac{1-a_n^2-(1+a_n)^2}{2a_n(1+a_n)}=-1$, and~\eqref{eq:master_1d} at $x=-1$ reads
+\begin{align*}
+-\frac{1}{2} = F_d(-1)-\frac{1}{2} &\;\ge\; \tilde{\lambda}\,h_q(-1) = -\tilde{\lambda}\bigl(\sqrt{1+q^2}+q\bigr)\\
+&= -\tilde{\lambda}\,\frac{1+a_n}{\sqrt{1-a_n^2}}
+\;\Longleftrightarrow\;
+L_d\bigl((1+a_n)^2\bigr) \;\le\; 0.
+\end{align*}
+Since $L_d(y)$ is strictly decreasing in $y$, $L_d((1+a_n)^2)\le 0$ implies $L_d(y) < 0 = \Psi_d(y)$ strictly for all $y > (1+a_n)^2$.
+\item For $0\le y\le (1-a_n)^2$: $\frac{s-y}{2a_n\sqrt{y}}\ge 1$, so $\Psi_d(y)=1$. Since $L_d$ is decreasing, $\Psi_d(y)\ge L_d(y)$ on $[0,(1-a_n)^2]$ holds if and only if $L_d(0)\le 1$, i.e., $\frac{1}{2}+\lambda s\le 1 \iff \frac{\tilde{\lambda}\sqrt{s}}{2a_n}\le \frac{1}{2} \iff \tilde{\lambda}\le \frac{a_n}{\sqrt{s}}=q$.
+\item For $y\in[(1-a_n)^2, (1+a_n)^2]$: the map $y\mapsto x=\frac{s-y}{2a_n\sqrt{y}}$ is a bijection onto $[-1,1]$. Squaring $s-y = 2a_n x\sqrt{y}$ gives $(s-y)^2 = 4 a_n^2 x^2 y$, so by the exact polynomial identity $(s-y+2a_n^2 x^2)^2 = 4 a_n^2 x^2 (s + a_n^2 x^2)$ (Lean~4 \texttt{thm\_19}), taking the square root consistent with $\operatorname{sgn}(s-y)=\operatorname{sgn}(x)$ yields
+\begin{align*}
+s - y + 2 a_n^2 x^2 &= 2 a_n x\sqrt{s + a_n^2 x^2}\\
+\Longrightarrow\quad
+y - s &= 2 a_n\sqrt{s}\bigl(q x^2 - x\sqrt{1+q^2 x^2}\bigr) = -2 a_n\sqrt{s}\,h_q(x).
+\end{align*}
+Hence $L_d(y) = \frac{1}{2} - \frac{\tilde{\lambda}}{2a_n\sqrt{s}}\bigl(-2a_n\sqrt{s}\,h_q(x)\bigr) = \frac{1}{2} + \tilde{\lambda}\,h_q(x)$, so $\Psi_d(y)\ge L_d(y)$ on $[(1-a_n)^2,(1+a_n)^2]$ is equivalent to~\eqref{eq:master_1d}.
+\end{itemize}
+
+Next, differentiating $h_q(x)$ with respect to $q>0$ gives
+\[
+\frac{\partial h_q(x)}{\partial q} \;=\; x^2\!\left(\frac{q x}{\sqrt{1+q^2 x^2}} - 1\right) \;<\; 0 \qquad (\forall\, x\in[-1,1]\setminus\{0\}),
+\]
+since $(q x)^2 < 1 + (q x)^2$ (Lean~4 \texttt{thm\_18\_hq\_monotone\_in\_q}). Thus if~\eqref{eq:master_1d} holds at $(q_0,\tilde{\lambda}_0)$ with $\tilde{\lambda}_0\le q_0$, then for every $a_n\ge a_0$ we have $q=\frac{a_n}{\sqrt{1-a_n^2}}\ge q_0\ge\tilde{\lambda}_0$, so $h_q(x)\le h_{q_0}(x)$ and therefore $\Psi_d(y)\ge L_d(y)$ for all $y\ge 0$ (using $\tilde{\lambda}=\tilde{\lambda}_0$). Taking expectations and recalling $\E[Y]=s$ gives
+\[
+\P_d(a) \;=\; \E[\Psi_d(Y)] \;\ge\; \E[L_d(Y)] \;=\; \frac{1}{2} - \lambda\bigl(\E[Y]-s\bigr) \;=\; \frac{1}{2}.
+\]
+Finally, if $|\supp(a)|\ge 3$, then $R=\sum_{i=1}^{n-1} a_i u_i$ has at least two nonzero summands, so $Y=\|R\|_2^2$ has positive mass away from the single point $s$; since $\Psi_d(y)>L_d(y)$ strictly for all $y\in(0,\infty)\setminus\{s\}$ whenever~\eqref{eq:master_1d} is strict on $[-1,1]\setminus\{0\}$ (or whenever $q>q_0$), we get $\P_d(a)>\tfrac{1}{2}$ strictly.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:large}]
+By Lemma~\ref{lem:linear_tangent}, it suffices to verify $\tilde{\lambda}_0\le q_0$ and the 1D inequality $F_d(x)-\frac{1}{2}\ge \tilde{\lambda}_0\,h_{q_0}(x)$ on $[-1,1]$ (with strictness on $(-1,1)\setminus\{0\}$) for each $d\in\{2,3,4,5\}$. Figure~\ref{fig:tangent} illustrates both the global minorant $\Psi_d(y)\ge L_d(y)$ and the strictly positive 1D slack.
+
+\medskip
+\noindent\textbf{Case $d=2$ ($q_0=\tfrac{1}{\sqrt{3}}$, $\tilde{\lambda}_0=\tfrac{1}{\pi}$, $a_0=\tfrac{1}{2}$).}
+Clearly $\tilde{\lambda}_0=\tfrac{1}{\pi}<\tfrac{1}{\sqrt{3}}=q_0$ (Lean \texttt{thm\_21}) and $F_2(x)-\tfrac{1}{2}=\tfrac{1}{\pi}\arcsin x$, so~\eqref{eq:master_1d} is equivalent to $\arcsin x \ge h_{1/\sqrt{3}}(x)$ on $[-1,1]$.
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item For $x\in(0,1]$: since $\frac{1}{\sqrt{1-t^2}}>1$ on $(0,1)$, $\arcsin x > x$. On the other hand, $\sqrt{1+\frac{1}{3}x^2} < 1+\frac{1}{\sqrt{3}}x$ (squaring: $\frac{1}{3}x^2 < \frac{2}{\sqrt{3}}x + \frac{1}{3}x^2$), hence $h_{1/\sqrt{3}}(x) = x\sqrt{1+\frac{1}{3}x^2}-\frac{1}{\sqrt{3}}x^2 < x < \arcsin x$.
+\item For $x=-u$ with $u\in(0,1]$: the inequality becomes $u\sqrt{1+\frac{1}{3}u^2}+\frac{1}{\sqrt{3}}u^2 \ge \arcsin u$. First, $1+\frac{1}{8}u^2 < \sqrt{1+\frac{1}{3}u^2}$ on $(0,1]$ (squaring: $\frac{1}{4}u^2+\frac{1}{64}u^4 < \frac{1}{3}u^2$ since $\frac{1}{64}<\frac{1}{12}$), so it suffices to show $g(u):=u+\frac{1}{\sqrt{3}}u^2+\frac{1}{8}u^3-\arcsin u > 0$ on $(0,1]$. Differentiating three times yields
+\[
+g'''(u) \;=\; \frac{3}{4} - \frac{1+2u^2}{(1-u^2)^{5/2}} \;\le\; \frac{3}{4}-1 \;=\; -\frac{1}{4} \;<\; 0 \qquad (\forall\, u\in[0,1)).
+\]
+Hence $g''$ is strictly decreasing on $[0,1)$, with $g''(0)=\frac{2}{\sqrt{3}}>0$ and $\lim_{u\to 1^-}g''(u)=-\infty$, so $g''$ has a unique zero $u_*\in(0,1)$. Consequently $g'$ increases from $g'(0)=0$ on $[0,u_*]$ and decreases to $-\infty$ on $[u_*,1)$, giving a unique zero $u_1\in(u_*,1)$ of $g'$. Thus $g$ is strictly increasing on $[0,u_1]$ and strictly decreasing on $[u_1,1]$, so for every $u\in(0,1]$,
+\[
+g(u) \;\ge\; \min\bigl(g(0), g(1)\bigr) \;=\; \min\!\left(0,\, 1+\frac{1}{\sqrt{3}}+\frac{1}{8}-\frac{\pi}{2}\right) \;=\; 0,
+\]
+with strict inequality on $(0,1]$, since $1+\frac{1}{\sqrt{3}}+\frac{1}{8}\approx 1.70235 > 1.57080\approx\frac{\pi}{2}$ (Lean \texttt{thm\_20}, \texttt{C04}).
+\end{itemize}
+
+\medskip
+\noindent\textbf{Case $d=3$ ($q_0=\tilde{\lambda}_0=\tfrac{1}{2}$, $a_0=\tfrac{1}{\sqrt{5}}$).}
+Here $F_3(x)-\tfrac{1}{2}=\tfrac{1}{2}x$, so~\eqref{eq:master_1d} reduces to $x\ge h_{1/2}(x)=x\sqrt{1+\frac{1}{4}x^2}-\frac{1}{2}x^2$ on $[-1,1]$:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item For $x\in(0,1]$: $x\sqrt{1+\frac{1}{4}x^2} < x(1+\frac{1}{2}x)$ since $1+\frac{1}{4}x^2 < 1+x+\frac{1}{4}x^2$ (Lean \texttt{thm\_23}), giving $h_{1/2}(x)<x$ strictly.
+\item For $x=-u$ with $u\in(0,1]$: $u\sqrt{1+\frac{1}{4}u^2}+\frac{1}{2}u^2 > u$ trivially, so $h_{1/2}(-u) < -u$ strictly.
+\end{itemize}
+
+\medskip
+\noindent\textbf{Case $d=4$ ($q_0=\tfrac{2}{3}$, $\tilde{\lambda}_0=\tfrac{2}{\pi}$, $a_0=\tfrac{2}{\sqrt{13}}$).}
+Clearly $\tilde{\lambda}_0=\frac{2}{\pi}<\frac{2}{3}=q_0$ (Lean \texttt{thm\_26}), and $F_4(x)-\tfrac{1}{2}=\frac{1}{\pi}(\arcsin x + x\sqrt{1-x^2})$, so~\eqref{eq:master_1d} is equivalent to $\phi_4(x):=\frac{1}{2}(\arcsin x + x\sqrt{1-x^2}) \ge h_{2/3}(x)$. Since $\phi_4'(x)=\sqrt{1-x^2}\in[1-x^2, 1]$ on $[-1,1]$:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item For $x=-u$ with $u\in(0,1]$: $\phi_4(u)\le u < u\sqrt{1+\frac{4}{9}u^2}+\frac{2}{3}u^2$, so $\phi_4(-u)>h_{2/3}(-u)$ strictly.
+\item For $x\in(0,1]$: integrating $\phi_4'(t)=\sqrt{1-t^2}\ge 1-t^2$ from $0$ to $x$ gives $\phi_4(x)\ge x-\frac{1}{3}x^3$. Adding $\frac{2}{3}x^2$ and squaring against $x\sqrt{1+\frac{4}{9}x^2}$ yields the exact algebraic identity (Lean \texttt{thm\_25}):
+\begin{align*}
+\left(x + \frac{2}{3}x^2 - \frac{1}{3}x^3\right)^2 - x^2\!\left(1 + \frac{4}{9}x^2\right)
+&\;=\; x^3\!\left(\frac{4}{3} - \frac{2}{3}x - \frac{4}{9}x^2 + \frac{1}{9}x^3\right)\\
+&\;\ge\; \frac{2}{9}x^3 \;>\; 0 \qquad (\forall\, x\in(0,1]).
+\end{align*}
+\end{itemize}
+
+\medskip
+\noindent\textbf{Case $d=5$ ($q_0=\tilde{\lambda}_0=\tfrac{3}{4}$, $a_0=\tfrac{3}{5}$).}
+Here $f_5(x)=\tfrac{3}{4}(1-x^2)$ is polynomial, so $F_5(x)-\tfrac{1}{2}=\tfrac{3}{4}(x-\tfrac{1}{3}x^3)$ identically, and~\eqref{eq:master_1d} reduces to $x-\tfrac{1}{3}x^3 \ge h_{3/4}(x)$:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item For $x=-u$ with $u\in(0,1]$: $u-\tfrac{1}{3}u^3 < u < u\sqrt{1+\frac{9}{16}u^2}+\frac{3}{4}u^2$ strictly.
+\item For $x\in(0,1]$: adding $\frac{3}{4}x^2$ and squaring yields the exact degree-4 polynomial identity (Lean \texttt{thm\_28}, \texttt{C04}):
+\begin{align*}
+\left(x + \frac{3}{4}x^2 - \frac{1}{3}x^3\right)^2 - x^2\!\left(1 + \frac{9}{16}x^2\right)
+&\;=\; x^3\!\left(\frac{3}{2} - \frac{2}{3}x - \frac{1}{2}x^2 + \frac{1}{9}x^3\right)\\
+&\;\ge\; \frac{1}{3}x^3 \;>\; 0 \qquad (\forall\, x\in(0,1]).
+\end{align*}
+\end{itemize}
+In all four cases~\eqref{eq:master_1d} holds with strict inequality on $[-1,1]\setminus\{0\}$, completing the proof of Theorem~\ref{thm:large}.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_linear_tangent.png}
+\caption{(a) Conditioned survival kernel $\Psi_d(y)=\P(\|R+a_n u_n\|_2\le 1\mid \|R\|_2^2=y)$ versus its global straight-line tangent minorant $L_d(y)=\frac{1}{2}-\lambda(y-s)$ at the certified threshold $a_0(d)$ for $d=3$ and $d=5$. (b) Strictly non-negative 1D master slack $F_d(x)-\tfrac{1}{2}-\tilde{\lambda}_0 h_{q_0}(x)$ on $[-1,1]$ across all four dimensions $d\in\{2,3,4,5\}$ (Theorem~\ref{thm:large}).}
+\label{fig:tangent}
+\end{figure}
+
+\section{Hadamard--Ball Fourier--Bessel and Sonine--P{\'o}lya Envelopes (Proof of Theorem~\ref{thm:small})}
+\label{sec:small}
+
+For small weights $\max_i a_i \le \delta$, $Z_a=\sum_{i=1}^n a_i u_i$ is close in distribution to the isotropic Gaussian $\mathcal{N}(0,\tfrac{1}{d}I_d)$, whose unit-ball probability is $\P(\chi^2_d\le d)>\tfrac{1}{2}$. To control the deviation uniformly over \emph{all} $n\ge 1$ simultaneously, we combine Kluyver's Fourier--Bessel formula with a radial analogue of Keith Ball's cube-slicing inequality~\cite{ball1986cube,konig2013}.
+
+\subsection{Kluyver Representation and Hadamard Extreme-Point Sandwich}
+
+Let $\nu:=\frac{d}{2}-1$ and denote by $j_\nu(u):=\Gamma(d/2)(u/2)^{-\nu}J_\nu(u)$ ($j_\nu(0)=1$) the normalized Bessel characteristic function of $u\sim\Unif(S^{d-1})$:
+\[
+\E\!\left[e^{i\langle \xi, u\rangle}\right] \;=\; j_\nu(\|\xi\|_2) \qquad (\xi\in\R^d).
+\]
+Explicitly, $j_0(u)=J_0(u)$ ($d=2$), $j_{1/2}(u)=\frac{\sin u}{u}$ ($d=3$), $j_1(u)=\frac{2J_1(u)}{u}$ ($d=4$), and $j_{3/2}(u)=\frac{3(\sin u - u\cos u)}{u^3}$ ($d=5$). Denote the characteristic function of $Z_a$ by $\Phi_a(t):=\prod_{i=1}^n j_\nu(a_i t)$ and let $r_{\nu,1}>0$ be the first positive zero of $J_\nu$.
+
+\begin{lemma}[Kluyver Integral and Hadamard Extreme-Point Sandwich]
+\label{lem:hadamard}
+For every $d\ge 2$ and $a\in S^{n-1}$ with $n\ge 3$ (or any $a$ with $\max_i a_i\le\delta<1/\sqrt{2}$),
+\begin{equation}
+\label{eq:kluyver}
+\P_d(a) \;=\; \int_0^\infty K_d(t)\,\Phi_a(t)\,dt,
+\qquad
+\P(\chi^2_d\le d) \;=\; \int_0^\infty K_d(t)\,e^{-t^2/(2d)}\,dt,
+\end{equation}
+where $K_d(t):=\frac{t^\nu J_{\nu+1}(t)}{2^\nu \Gamma(d/2)}$. Moreover, let $T_0:=r_{\nu,1}/\delta$, $m:=\lfloor 1/\delta^2\rfloor$, and $r_{\mathrm{rem}}:=\sqrt{1-m\delta^2}\in[0,\delta)$. Then for every $a\in S^{n-1}$ with $\max_i a_i\le\delta$ and every $t\in[0,T_0]$,
+\begin{equation}
+\label{eq:sandwich}
+0 \;\le\; P_{\mathrm{ext}}(t) \;:=\; j_\nu(\delta t)^m\,j_\nu(r_{\mathrm{rem}} t) \;\le\; \Phi_a(t) \;\le\; e^{-t^2/(2d)}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The radial Fourier inversion identity~\eqref{eq:kluyver} is Kluyver's formula~\cite{kluyver1906,watson1944} (the integrand decays as $O(t^{-2})$ or faster whenever $|\supp(a)|\ge 3$ and $d\ge 2$, ensuring absolute integrability). By Hadamard's infinite product factorization of $J_\nu$~\cite{watson1944},
+\[
+j_\nu(u) \;=\; \prod_{k=1}^\infty \left(1 - \frac{u^2}{r_{\nu,k}^2}\right),
+\qquad\text{where}\quad
+\sum_{k=1}^\infty \frac{1}{r_{\nu,k}^2} \;=\; \frac{1}{4(\nu+1)} \;=\; \frac{1}{2d}.
+\]
+Setting $w:=u^2\in[0, r_{\nu,1}^2)$, the function
+\[
+\psi(w) \;:=\; \log j_\nu(\sqrt{w}) \;=\; \sum_{k=1}^\infty \log\!\left(1 - \frac{w}{r_{\nu,k}^2}\right)
+\]
+satisfies $\psi(0)=0$, $\psi'(0)=-\sum_{k\ge 1} r_{\nu,k}^{-2} = -\frac{1}{2d}$, and $\psi''(w)=-\sum_{k\ge 1}(r_{\nu,k}^2-w)^{-2} < 0$ strictly on $[0,r_{\nu,1}^2)$. Thus $\psi$ is strictly concave on $[0,r_{\nu,1}^2)$.
+
+Fix $t\in[0,T_0]$ and write $w_i:=a_i^2 t^2 \in [0, \delta^2 t^2]\subseteq[0,r_{\nu,1}^2)$ with $\sum_{i=1}^n w_i = t^2$.
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item \emph{Upper bound:} By concavity $\psi(w_i)\le \psi(0)+\psi'(0)w_i = -\frac{w_i}{2d}$, summing over $i$ yields $\log\Phi_a(t)=\sum_i\psi(w_i)\le -\frac{t^2}{2d}$.
+\item \emph{Lower bound:} Minimizing the concave separable sum $\sum_{i=1}^n \psi(w_i)$ over the polytope $\{w\in[0,\delta^2 t^2]^n : \sum_i w_i = t^2\}$ is attained at an extreme point, which puts $m=\lfloor 1/\delta^2\rfloor$ coordinates at the upper boundary $\delta^2 t^2$, one coordinate at the remainder $r_{\mathrm{rem}}^2 t^2$, and the rest at $0$. Exponentiating gives $P_{\mathrm{ext}}(t)\le\Phi_a(t)$.
+\end{itemize}
+\end{proof}
+
+\subsection{Sonine--P{\'o}lya Oscillator Energy and Keith--Ball Tail Envelopes}
+
+On $[T_0,\infty)$, the argument $a_i t$ may exceed $r_{\nu,1}$ where $j_\nu$ oscillates and changes sign. We establish elementary uniform algebraic decay envelopes $|j_\nu(u)|\le C_d u^{-(d-1)/2}$ via the classical Sonine--P{\'o}lya theorem~\cite{szego1975} for $d\in\{2,4\}$ and direct trigonometry for $d\in\{3,5\}$.
+
+\begin{lemma}[Sonine--P{\'o}lya and Cauchy--Schwarz Tail Envelopes]
+\label{lem:tail_env}
+Define the explicit rational constants
+\[
+C_2 = \frac{4}{5}, \qquad C_3 = 1, \qquad C_4 = \frac{81}{50}, \qquad C_5 = \frac{31}{10},
+\]
+and the rational lower zero-brackets $r_{0,1}>2.40$, $r_{1/2,1}=\pi>3.14$, $r_{1,1}>3.83$, $r_{3/2,1}>4.49$ (\texttt{C06}). Then:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+\item For every $u\ge r_{\nu,1}^{\mathrm{lo}}$, $|j_\nu(u)| \le C_d\,u^{-(d-1)/2}$.
+\item Each constant satisfies the monotonicity threshold $C_d^{2/(d-1)} e^{1/2} < r_{\nu,1}^{\mathrm{lo}}$ (\texttt{C12}, Lean \texttt{thm\_38}).
+\item Consequently, for every $a\in S^{n-1}$ with $\max_i a_i\le\delta$ and every $t\ge T_0^{\mathrm{lo}}:=r_{\nu,1}^{\mathrm{lo}}/\delta$,
+\begin{equation}
+\label{eq:tail_env}
+|\Phi_a(t)| \;\le\; E_d(t;\delta) \;:=\; \max\!\left(e^{-t^2/(2d)},\; \min\!\left(1,\, \left(\frac{C_d}{(\delta t)^{(d-1)/2}}\right)^{1/\delta^2}\right)\right).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Part (i).} For $d=3$, $|j_{1/2}(u)|=|\frac{\sin u}{u}|\le \frac{1}{u}$ for all $u>0$. For $d=5$, by Cauchy--Schwarz $|\sin u - u\cos u|\le\sqrt{1+u^2}$, so for all $u\ge 4.49$,
+\[
+|j_{3/2}(u)| \;=\; \frac{3|\sin u - u\cos u|}{u^3} \;\le\; \frac{3\sqrt{1+1/u^2}}{u^2} \;\le\; \frac{3\sqrt{1+(100/449)^2}}{u^2} \;<\; \frac{31/10}{u^2}
+\]
+(Lean \texttt{thm\_37\_d5\_cauchy\_schwarz\_constant}, \texttt{C05}). For $d\in\{2,4\}$ (and also for the kernel $K_4(t)=\tfrac{1}{2}t J_2(t)$), set $y_\nu(u):=\sqrt{u}\,J_\nu(u)$, which solves the Bessel--Sturm--Liouville equation $y_\nu'' + \omega_\nu(u)^2 y_\nu = 0$ with $\omega_\nu(u)^2 = 1 - \frac{4\nu^2-1}{4u^2}$. Define the Sonine--P{\'o}lya oscillator energy
+\[
+\mathcal{E}_\nu(u) \;:=\; y_\nu(u)^2 + \frac{y_\nu'(u)^2}{\omega_\nu(u)^2},
+\qquad\text{so}\qquad
+\mathcal{E}_\nu'(u) \;=\; -\frac{2\omega_\nu'(u)}{\omega_\nu(u)^3}\,y_\nu'(u)^2.
+\]
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item For $\nu=0$ ($d=2$): $4\nu^2-1=-1<0$ (Lean \texttt{thm\_34}), so $\omega_0'(u)<0$ and $\mathcal{E}_0'(u)\ge 0$. Hence $u J_0(u)^2 \le \mathcal{E}_0(u) \le \lim_{u\to\infty}\mathcal{E}_0(u) = \frac{2}{\pi} < (\frac{4}{5})^2$ (Lean \texttt{thm\_36}), giving $|j_0(u)|=|J_0(u)|\le\frac{4}{5}u^{-1/2}$ for \emph{all} $u>0$.
+\item For $\nu\ge 1$ ($d=4$ uses $\nu=1$; the infinite tail of $K_4$ uses $\nu=2$): $4\nu^2-1>0$ (Lean \texttt{thm\_35}), so $\omega_\nu'(u)>0$ and $\mathcal{E}_\nu(u)$ is non-increasing for all $u>\sqrt{\nu^2-\tfrac{1}{4}}$. Using $y_\nu'(u)=\sqrt{u}\bigl(J_{\nu-1}(u)-\frac{2\nu-1}{2u}J_\nu(u)\bigr)$, exact-$\Q$ interval evaluation in certificate \texttt{C05} proves $\mathcal{E}_1(3.83) \le 0.655053 < 0.81^2 = 0.6561$ and $\mathcal{E}_2(10)\le 0.648656 < 0.82^2 = 0.6724$. Therefore $|J_1(u)|\le 0.81\,u^{-1/2}$ for all $u\ge 3.83$---giving $|j_1(u)|=\frac{2|J_1(u)|}{u}\le\frac{81}{50}u^{-3/2}$---and $|J_2(u)|\le 0.82\,u^{-1/2}$ for all $u\ge 10$.
+\end{itemize}
+
+\emph{Part (ii)--(iii).} Let $p:=(d-1)/2$ and fix $t\ge r_{\nu,1}^{\mathrm{lo}}/\delta$. Split $\{1,\dots,n\}$ into small coordinates $I_1=\{i:a_i t < r_{\nu,1}^{\mathrm{lo}}\}$ (with weight $S_1:=\sum_{i\in I_1} a_i^2$) and large coordinates $I_2=\{i:a_i t \ge r_{\nu,1}^{\mathrm{lo}}\}$ (with weight $S_2:=1-S_1=\sum_{i\in I_2} a_i^2$). By Lemma~\ref{lem:hadamard}, $\prod_{i\in I_1}|j_\nu(a_i t)|\le e^{-S_1 t^2/(2d)}$. On $I_2$, Part (i) gives $|j_\nu(a_i t)|\le C_d (a_i t)^{-p}$. Consider the function $g(u):=\frac{\log(C_d u^{-p})}{u^2}$ on $u\ge r_{\nu,1}^{\mathrm{lo}}$:
+\[
+g'(u) \;=\; \frac{2p\log u - 2\log C_d - p}{u^3} \;>\; 0 \quad\Longleftrightarrow\quad u \;>\; C_d^{1/p}\,e^{1/2}.
+\]
+By Part (ii) (\texttt{C12}, Lean \texttt{thm\_38}), $C_d^{1/p} e^{1/2} < r_{\nu,1}^{\mathrm{lo}} \le a_i t \le \delta t$ for every $i\in I_2$. Hence $g$ is strictly increasing on $[r_{\nu,1}^{\mathrm{lo}},\delta t]$, so $\frac{\log(C_d(a_i t)^{-p})}{a_i^2 t^2} \le \frac{\log(C_d(\delta t)^{-p})}{\delta^2 t^2}$, i.e.,
+\[
+\prod_{i\in I_2}|j_\nu(a_i t)| \;\le\; \left(\frac{C_d}{(\delta t)^p}\right)^{S_2/\delta^2}.
+\]
+Thus $|\Phi_a(t)|\le \bigl(e^{-t^2/(2d)}\bigr)^{S_1}\cdot\left(\min\!\left(1,\frac{C_d}{(\delta t)^p}\right)^{1/\delta^2}\right)^{S_2} \le \max\!\left(e^{-t^2/(2d)},\,\min\!\left(1,\frac{C_d}{(\delta t)^p}\right)^{1/\delta^2}\right)$, since $S_1+S_2=1$ and $S_1,S_2\ge 0$.
+\end{proof}
+
+\subsection{Signed-Kernel Loss Decomposition and Exact-\texorpdfstring{$\Q$}{Q} Certification}
+
+\begin{proof}[Proof of Theorem~\ref{thm:small}]
+Subtracting the two identities in~\eqref{eq:kluyver} gives
+\[
+\P_d(a) \;=\; \P(\chi^2_d\le d) - \int_0^\infty K_d(t)\bigl(e^{-t^2/(2d)} - \Phi_a(t)\bigr)\,dt.
+\]
+We split $[0,\infty)$ into three intervals $[0, T_0]$, $[T_0, T_{\mathrm{end}}]$, and $[T_{\mathrm{end}},\infty)$, where $T_0:=r_{\nu,1}^{\mathrm{lo}}/\delta$ and $T_{\mathrm{end}}\in\{24,16,20,18\}$ for $d=2,3,4,5$:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em]
+\item \emph{Low frequencies $[0,T_0]$:} By~\eqref{eq:sandwich}, $0\le e^{-t^2/(2d)}-\Phi_a(t)\le e^{-t^2/(2d)}-P_{\mathrm{ext}}(t)$ everywhere on $[0,T_0]$. Thus whenever $K_d(t)\le 0$, the integrand $K_d(t)(e^{-t^2/(2d)}-\Phi_a(t))$ is \emph{non-positive} (helping us!), so
+\[
+\int_0^{T_0} K_d(t)\bigl(e^{-t^2/(2d)} - \Phi_a(t)\bigr)\,dt
+\;\le\; \int_0^{T_0} K_d^+(t)\bigl(e^{-t^2/(2d)} - P_{\mathrm{ext}}(t)\bigr)\,dt \;=:\; \mathcal{L}_{\mathrm{low}},
+\]
+where $K_d^+(t):=\max(0,K_d(t))$ and $K_d^-(t):=\max(0,-K_d(t))$.
+\item \emph{Mid frequencies $[T_0, T_{\mathrm{end}}]$:} By Lemma~\ref{lem:tail_env}, $|\Phi_a(t)|\le E_d(t;\delta)$. Keeping exact track of the sign of $K_d(t)$ yields the pointwise bound
+\[
+K_d(t)\bigl(e^{-t^2/(2d)} - \Phi_a(t)\bigr)
+\;\le\; K_d^+(t)\bigl(e^{-t^2/(2d)} + E_d(t;\delta)\bigr) + K_d^-(t)\max\!\left(0,\, E_d(t;\delta) - e^{-t^2/(2d)}\right),
+\]
+whose integral over $[T_0,T_{\mathrm{end}}]$ we denote by $\mathcal{L}_{\mathrm{mid}}$. (For $d=4$ we conservatively replace the exponent $1/\delta^2=49/16$ by $3<49/16$, and for $d=5$ we replace $1/\delta^2=25/9$ by $11/4<25/9$; Lean \texttt{thm\_39}.)
+\item \emph{Infinite tail $[T_{\mathrm{end}},\infty)$:} Combining the uniform kernel envelopes from Lemma~\ref{lem:tail_env} ($|K_2(t)|=|J_1(t)|\le 0.81 t^{-1/2}$, $|K_3(t)|\le \tfrac{7}{10}$, $|K_4(t)|\le 0.41 t^{1/2}$, $|K_5(t)|\le\tfrac{1}{4}t$ on $t\ge T_{\mathrm{end}}$) with the algebraic decay of $E_d(t;\delta)$ yields an elementary closed-form upper bound $\mathcal{L}_\infty = O(T_{\mathrm{end}}^{-3/2})$ ($d=2$) or $O(T_{\mathrm{end}}^{-3})$ ($d=3,4,5$) plus a negligible Gaussian remainder $<10^{-14}$.
+\end{enumerate}
+
+The script \texttt{scripts/verify\_zero\_float.py} (audited by its own Python AST self-check \texttt{C16} to contain zero floating-point literals, zero \texttt{float()} calls, zero \texttt{/} or \texttt{**} operators, and zero \texttt{limit\_denominator} calls) evaluates $\P(\chi^2_d\le d)$ from below via all-positive incomplete Gamma Taylor series (\texttt{C01}) and rigorously encloses $\mathcal{L}_{\mathrm{low}}$, $\mathcal{L}_{\mathrm{mid}}$, and $\mathcal{L}_\infty$ from above on uniform rational grids ($h_{\mathrm{low}}=1/100$, $h_{\mathrm{tail}}=1/20$) using alternating Taylor series with certified remainder bounds for $\sin,\cos,\exp,J_0,J_1,J_2$ and exact Lipschitz enclosures for $K_d$. Certificates \texttt{C07--C10} (Table~\ref{tab:master}) certify $\P_d(a)\ge \P(\chi^2_d\le d)-\mathcal{L}_{\mathrm{low}}-\mathcal{L}_{\mathrm{mid}}-\mathcal{L}_\infty \ge 0.531364, 0.560830, 0.524059, 0.509280 > \tfrac{1}{2}$ for $d=2,3,4,5$, respectively.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_hadamard_equal_weights.png}
+\caption{(a) Hadamard--Ball radial Fourier--Bessel sandwich $P_{\mathrm{ext}}(t)\le\Phi_a(t)\le e^{-t^2/(2d)}$ on $[0,T_0]$ and Sonine--P{\'o}lya power tail envelope $E_d(t;\delta)$ on $[T_0,\infty)$ for $d=4, \delta=4/7$, contrasted against equal-weight characteristic functions ($n=5,8$). (b) Equal-weight probabilities $\P_d(1/\sqrt{n},\dots,1/\sqrt{n})$ across $n=2,\dots,12$ and $d\in\{2,3,4,5,10\}$, highlighting the non-monotone $d=2$ dip at $n=5$ ($0.607395 < 0.616302$) versus smooth convergence to $\P(\chi^2_d\le d)$ for $d\ge 3$.}
+\label{fig:hadamard}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Equal-weight spherical Tomaszewski probabilities $\P_d(1/\sqrt{n},\dots,1/\sqrt{n})$ across $d\in\{2,3,4,5,10\}$ (computed programmatically via high-accuracy Kluyver quadrature; exact analytic values at $n=2$ and $d=3, n=3,4,5$). Note the unique non-monotone dip at $(d,n)=(2,5)$.}
+\label{tab:equal_weights}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}cccccccccc@{}}
+\toprule
+$d$ & $n=2$ & $n=3$ & $n=4$ & $n=5$ & $n=6$ & $n=8$ & $n=10$ & $n=12$ & $\P(\chi^2_d\le d)$ \\
+\midrule
+$2$ & $0.500000$ & $0.601403$ & $0.616302$ & $\mathbf{0.607395}$ & $0.616293$ & $0.619601$ & $0.622336$ & $0.624076$ & $0.632121$ \\
+$3$ & $0.500000$ & $0.566987$ & $0.583333$ & $0.586752$ & $0.591054$ & $0.595783$ & $0.598482$ & $0.600226$ & $0.608375$ \\
+$4$ & $0.500000$ & $0.552092$ & $0.567256$ & $0.573018$ & $0.576982$ & $0.581657$ & $0.584311$ & $0.586024$ & $0.593994$ \\
+$5$ & $0.500000$ & $0.543695$ & $0.557619$ & $0.563788$ & $0.567647$ & $0.572181$ & $0.574754$ & $0.576413$ & $0.584120$ \\
+$10$ & $0.500000$ & $0.527268$ & $0.537368$ & $0.542577$ & $0.545784$ & $0.549543$ & $0.551682$ & $0.553063$ & $0.559507$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Figure~\ref{fig:hadamard} and Table~\ref{tab:equal_weights} display the Hadamard--Ball sandwich for $d=4$ alongside the equal-weight profiles $\P_d(1/\sqrt{n},\dots,1/\sqrt{n})$: remarkably, for $d=2$ the equal-weight probability rises from $0.500000$ ($n=2$) to $0.616302$ ($n=4$) and then \emph{dips} to $0.607395$ at $n=5$ before rising toward $1-e^{-1}\approx 0.632121$, whereas for $d\ge 3$ the sequence rises monotonically toward $\P(\chi^2_d\le d)$.
+
+\section{Proof of Theorem~\ref{thm:main} and Strict Uniqueness of Extremizers}
+\label{sec:main_proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix $d\in\{2,3,4,5\}$, $n\ge 1$, and $a\in S^{n-1}$. Let $k:=|\supp(a)|$ and $a_{\max}:=\max_i a_i$.
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item If $k=1$, then $\|Z_a\|_2=\|u_1\|_2=1$ almost surely, so $\P_d(a)=1>\tfrac{1}{2}$.
+\item If $k=2$, then $\|Z_a\|_2^2 = 1 + 2a_1 a_2\langle u_1, u_2\rangle \le 1 \iff \langle u_1, u_2\rangle\le 0$, so $\P_d(a)=\tfrac{1}{2}$ identically.
+\item If $k\ge 3$, then because $a_0(d)\le\delta(d)$ holds in every dimension $d\in\{2,3,4,5\}$ (\texttt{C11}, Lean \texttt{thm\_30}--\texttt{thm\_33}, \texttt{thm\_40}), either:
+  \begin{enumerate}[label=\textup{(\roman*)}]
+  \item $a_{\max}\ge a_0(d)$, in which case Theorem~\ref{thm:large} yields $\P_d(a)>\tfrac{1}{2}$ strictly; or
+  \item $a_{\max}\le \delta(d)$, in which case Theorem~\ref{thm:small} yields $\P_d(a)\ge 0.509280 > \tfrac{1}{2}$ strictly.
+  \end{enumerate}
+\end{itemize}
+Therefore $\P_d(a)\ge\tfrac{1}{2}$ unconditionally, with equality if and only if $|\supp(a)|=2$.
+\end{proof}
+
+\section{Formal Verification, Provenance Audit, and Open Problems}
+\label{sec:provenance}
+
+To eliminate every possible arithmetic or discretization gap, every algebraic identity, rational threshold, and continuous integral bound in this paper is backed by three independent verification layers executed in our public repository:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em]
+\item \textbf{Zero-Import Lean~4.36.0 Kernel (\texttt{lean/SphericalTomaszewski.lean}):} 43 constructive theorems built with \texttt{-DwarningAsError=true}, zero \texttt{sorry}, zero \texttt{grind}, zero \texttt{native\_decide}, and \textbf{zero \texttt{Classical.choice}} (verified by \texttt{lean/AuditAxioms.lean}: 30 theorems depend on no axioms; 13 depend only on \texttt{[propext, Quot.sound]}).
+\item \textbf{AST-Audited Exact-$\Q$ Verifier (\texttt{scripts/verify\_zero\_float.py}):} 16 SHA-256 certificates (\texttt{C01--C16}) implemented exclusively over \texttt{fractions.Fraction} and arbitrary-precision integers, with self-audit \texttt{C16} confirming zero floating-point literals, zero \texttt{float()} calls, zero \texttt{/} or \texttt{**} AST operators, and zero \texttt{limit\_denominator} calls.
+\item \textbf{Adversarial Numerical Test Suite (\texttt{tests/test\_adversarial.py}):} 103 \texttt{pytest} checks independently cross-validating Kluyver quadrature (\texttt{scipy.integrate.quad}), high-sample direct Monte Carlo on $S^1,S^2,S^3,S^4$, exact Rayleigh--Uniform closed forms, the $d=2\to 3$ monotonicity counterexample, dense grids of the 1D linear-tangent inequalities, Sonine--P{\'o}lya envelopes, and manifest replay.
+\end{enumerate}
+
+Table~\ref{tab:provenance} records the exact provenance of every claim in the manuscript.
+
+\begin{table}[t]
+\centering
+\caption{Complete provenance map linking each mathematical claim to its inline proof, zero-import Lean~4.36.0 theorems, AST-audited exact-$\Q$ certificates, and adversarial tests.}
+\label{tab:provenance}
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Result / Claim & Analytic Proof & Lean~4.36.0 (\texttt{0 Classical.choice}) & Exact-$\Q$ Cert. (SHA-256) & Adversarial Tests \\
+\midrule
+Thm~\ref{thm:universal}(a): All-$d$ $n=3$ & Sec.~\ref{sec:universal} (3-line) & \texttt{thm\_01}--\texttt{thm\_04} & \texttt{C15} (\texttt{33f400b2}) & 36 \texttt{pytest} checks \\
+Thm~\ref{thm:universal}(b): $\kappa(d)$ peak at $d=3$ & Sec.~\ref{sec:universal} (Fubini) & \texttt{thm\_05}--\texttt{thm\_10} & \texttt{C02} (\texttt{878f374b}) & 8 \texttt{pytest} checks \\
+Thm~\ref{thm:universal}(c): $d=3$ closed forms & Sec.~\ref{sec:universal} (Abel) & \texttt{thm\_11}--\texttt{thm\_15b} & \texttt{C03} (\texttt{aebeabee}) & 2 \texttt{pytest} checks \\
+Thm~\ref{thm:universal}(c): Edgeworth / Mercedes & Sec.~\ref{sec:universal}, Prop.~\ref{prop:mercedes} & \texttt{thm\_16}, \texttt{thm\_17} & \texttt{C13}, \texttt{C14} (\texttt{e163}, \texttt{a268}) & 2 \texttt{pytest} checks \\
+Thm~\ref{thm:large}: Linear-tangent ($d=2..5$) & Sec.~\ref{sec:large} (1--4 lines) & \texttt{thm\_18}--\texttt{thm\_29} & \texttt{C04} (\texttt{3fc63849}) & 8 dense-grid checks \\
+Thm~\ref{thm:small}: Sonine--P{\'o}lya & Sec.~\ref{sec:small}, Lem.~\ref{lem:tail_env} & \texttt{thm\_34}--\texttt{thm\_39} & \texttt{C01, C05, C06, C12} & 5 dense checks \\
+Thm~\ref{thm:small}: Exact-$\Q$ integrals & Sec.~\ref{sec:small} & \texttt{thm\_40} & \texttt{C07--C10} (\texttt{ee83}--\texttt{7b71}) & Manifest + 40 MC/Kluyver \\
+Thm~\ref{thm:main}: Crossover & Sec.~\ref{sec:main_proof} & \texttt{thm\_30}--\texttt{thm\_33, thm\_40} & \texttt{C11, C16} (\texttt{27b6, bc50}) & AST audit + $d=2$ dip \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Outlook and Open Problems}
+
+While Theorems~\ref{thm:large}--\ref{thm:main} completely resolve $d\in\{2,3,4,5\}$, the dimensional crossover in Figure~\ref{fig:crossover}(a) reveals three sharp open problems for $d\ge 6$:
+
+\begin{openproblem}[Closing $d=6$ ($S^5$) via Higher-Degree Moment Minorants]
+At $d=6$, the sharp linear-tangent threshold $a_0^\sharp(6)\approx 0.6471$ exceeds the pure Hadamard--Ball reach $\delta_{\max}(6)\approx 0.605$ by $\approx 0.042$. Exploratory computations indicate that replacing the linear minorant $L_6(y)$ on $\Psi_6(y)$ by a cubic minorant exploiting the exact second and third moments of $Y=\|R\|_2^2$ (or conditioning on the two largest weights $(a_n, a_{n-1})$ simultaneously) lowers the large-weight threshold below $0.60$. Can this close $d=6$ (and $d=7,8$) with the same zero-float rigor?
+\end{openproblem}
+
+\begin{openproblem}[Unified All-$d$ Spherical Tomaszewski Theorem]
+Prove $\P_d(a)\ge\tfrac{1}{2}$ for all $d\ge 6$, all $n\ge 1$, and all $a\in S^{n-1}$. Because the Gaussian benchmark shrinks as $\P(\chi^2_d\le d)=\tfrac{1}{2}+\frac{1}{3\sqrt{\pi d}}+O(d^{-3/2})$ while $a_0^\sharp(d)\to 1$ as $d\to\infty$, an all-$d$ proof must control the radial Fourier--Bessel loss at scale $o(d^{-1/2})$ uniformly up to $a_{\max}=1-O(d^{-1})$.
+\end{openproblem}
+
+\begin{openproblem}[Sharp Global Quantitative Stability Around the $n=2$ Manifold]
+Theorem~\ref{thm:universal}(b) shows that near any $n=2$ extremal $(c,s,0)$, $\P_d(a)-\tfrac{1}{2}\sim \frac{\kappa(d)}{c s}(1-a_1^2-a_2^2)$ with $\kappa(d)$ peaking at $d=3$. Does a global quantitative stability inequality $\P_d(a)-\tfrac{1}{2}\ge c_d\,(1-a_{(1)}^2-a_{(2)}^2)$ hold for all $a\in S^{n-1}$ with optimal constant $c_d = 2\kappa(d)$ (attained at $c=s=1/\sqrt{2}$)?
+\end{openproblem}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
